@@ -23,8 +23,33 @@
     }
   };
 
+  const initialBundle = Array.isArray(window.MARATHON_EVENTS) ? JSON.parse(JSON.stringify(window.MARATHON_EVENTS)) : [];
+  const initialIndex = Array.isArray(window.MARATHON_EVENTS_INDEX)
+    ? JSON.parse(JSON.stringify(window.MARATHON_EVENTS_INDEX))
+    : initialBundle.map((ev) => ({
+        id: ev.id,
+        name: ev.name,
+        englishName: ev.englishName || '',
+        date: ev.date,
+        prefecture: ev.prefecture || '',
+        city: ev.city || '',
+        distanceKm: ev.distanceKm,
+        startTime: ev.startTime,
+        ouenNaviSupported: Boolean(ev.ouenNaviSupported)
+      }));
+
+  const initialCache = {};
+  initialBundle.forEach((ev) => {
+    initialCache[ev.id] = ev;
+  });
+
   const state = {
-    events: Array.isArray(window.MARATHON_EVENTS) ? JSON.parse(JSON.stringify(window.MARATHON_EVENTS)) : [],
+    eventIndex: initialIndex,
+    eventCache: initialCache,
+    filters: {
+      prefecture: '',
+      keyword: ''
+    },
     currentEventId: null,
     activeTab: 'map',
     currentTile: 'gsi_pale',
@@ -73,7 +98,10 @@
   }
 
   function getCurrentEvent() {
-    return state.events.find((e) => e.id === state.currentEventId) || state.events[0] || null;
+    if (state.currentEventId && state.eventCache[state.currentEventId]) {
+      return state.eventCache[state.currentEventId];
+    }
+    return null;
   }
 
   function getRunnerStorageKey(eventId) {
@@ -956,21 +984,126 @@
   // ========================================================
   // 大会切替 & ファイル読み込み (GPX / 大会JSON)
   // ========================================================
-  function renderEventSelector() {
-    dom.eventSelector.innerHTML = state.events
-      .map((e) => `<option value="${escapeHtml(e.id)}" ${e.id === state.currentEventId ? 'selected' : ''}>${escapeHtml(e.name)} (${escapeHtml(e.date)})</option>`)
-      .join('');
+  function getFilteredEventIndex() {
+    const pref = state.filters.prefecture;
+    const kw = (state.filters.keyword || '').trim().toLowerCase();
+    return state.eventIndex.filter((e) => {
+      if (pref && (e.prefecture || '') !== pref) return false;
+      if (kw) {
+        const hay = `${e.name || ''} ${e.englishName || ''} ${e.prefecture || ''} ${e.city || ''} ${e.id || ''}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
   }
 
-  function selectEvent(eventId) {
+  function renderPrefectureFilter() {
+    if (!dom.filterPrefecture) return;
+    const prefs = Array.from(new Set(state.eventIndex.map((e) => e.prefecture).filter(Boolean)));
+    const cur = state.filters.prefecture;
+    dom.filterPrefecture.innerHTML =
+      `<option value="">全国 (${state.eventIndex.length})</option>` +
+      prefs.map((p) => `<option value="${escapeHtml(p)}" ${p === cur ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+  }
+
+  function renderEventSelector() {
+    const filtered = getFilteredEventIndex();
+    if (filtered.length === 0) {
+      dom.eventSelector.innerHTML = '<option value="">該当する大会がありません</option>';
+      return filtered;
+    }
+    dom.eventSelector.innerHTML = filtered
+      .map((e) => {
+        const prefLabel = e.prefecture ? `[${escapeHtml(e.prefecture)}] ` : '';
+        return `<option value="${escapeHtml(e.id)}" ${e.id === state.currentEventId ? 'selected' : ''}>${prefLabel}${escapeHtml(e.name)} (${escapeHtml(e.date)})</option>`;
+      })
+      .join('');
+    return filtered;
+  }
+
+  function upsertEventIndex(ev) {
+    const meta = {
+      id: ev.id,
+      name: ev.name,
+      englishName: ev.englishName || '',
+      date: ev.date || '',
+      prefecture: ev.prefecture || '',
+      city: ev.city || '',
+      distanceKm: ev.distanceKm,
+      startTime: ev.startTime,
+      ouenNaviSupported: Boolean(ev.ouenNaviSupported)
+    };
+    const idx = state.eventIndex.findIndex((item) => item.id === ev.id);
+    if (idx >= 0) state.eventIndex[idx] = meta;
+    else state.eventIndex.push(meta);
+    renderPrefectureFilter();
+  }
+
+  function loadEventScriptFallback(eventId) {
+    return new Promise((resolve, reject) => {
+      const prevHandler = window.__onMarathonEventLoaded;
+      const script = document.createElement('script');
+      let settled = false;
+
+      window.__onMarathonEventLoaded = (loadedId, data) => {
+        if (loadedId === eventId && !settled) {
+          settled = true;
+          window.__onMarathonEventLoaded = prevHandler;
+          resolve(data);
+        }
+      };
+
+      script.src = `dist/events/${encodeURIComponent(eventId)}.js`;
+      script.async = true;
+      script.onerror = () => {
+        if (!settled) {
+          settled = true;
+          window.__onMarathonEventLoaded = prevHandler;
+          reject(new Error('Script load failed'));
+        }
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function selectEvent(eventId) {
+    if (!eventId) return;
     stopReplay();
     if (state.maps.replayRunnersLayer) {
       state.maps.replayRunnersLayer.clearLayers();
     }
     state.maps.replayRunnerMarkers = {};
     state.currentEventId = eventId;
-    const ev = getCurrentEvent();
-    if (!ev) return;
+
+    let ev = state.eventCache[eventId];
+    if (!ev) {
+      try {
+        if (dom.courseNotice) {
+          dom.courseNotice.style.display = 'none';
+          dom.courseNotice.textContent = '';
+        }
+        const res = await fetch(`events/${encodeURIComponent(eventId)}.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        ev = await res.json();
+        state.eventCache[eventId] = ev;
+      } catch (fetchErr) {
+        try {
+          ev = await loadEventScriptFallback(eventId);
+          state.eventCache[eventId] = ev;
+        } catch (scriptErr) {
+          if (dom.courseNotice) {
+            dom.courseNotice.style.display = 'block';
+            dom.courseNotice.textContent = `大会データ（events/${eventId}.json）の読み込みに失敗しました。右上の「📂 大会JSON」から読み込んでください。`;
+          }
+          return;
+        }
+      }
+    }
+
+    if (dom.courseNotice) {
+      dom.courseNotice.style.display = 'none';
+      dom.courseNotice.textContent = '';
+    }
 
     state.runners = loadRunnersForEvent(ev);
     state.replay.elapsedSec = 0;
@@ -996,7 +1129,6 @@
     }
 
     // 地点ジャンプボタン生成
-    const totalKm = ev.distanceKm || 42.195;
     dom.checkpointJumps.innerHTML = Ouen.CHECKPOINT_ORDER.map((k) => {
       const label = k === 'start' ? 'Start' : k === 'half' ? 'Half' : k === 'finish' ? 'Goal' : k.replace('cp', '').replace('k', 'km');
       return `<button type="button" class="chip-btn btn-jump-cp" data-cp="${k}">${label}</button>`;
@@ -1257,9 +1389,8 @@
           if (!parsed.id || !parsed.name) {
             throw new Error('id と name は必須です');
           }
-          const idx = state.events.findIndex((ev) => ev.id === parsed.id);
-          if (idx >= 0) state.events[idx] = parsed;
-          else state.events.push(parsed);
+          state.eventCache[parsed.id] = parsed;
+          upsertEventIndex(parsed);
           selectEvent(parsed.id);
           alert(`大会データ「${parsed.name}」を読み込みました。`);
         } catch (err) {
@@ -1269,9 +1400,27 @@
       reader.readAsText(file, 'utf-8');
       e.target.value = '';
     });
+
+    function onFilterChanged() {
+      state.filters.prefecture = dom.filterPrefecture ? dom.filterPrefecture.value : '';
+      state.filters.keyword = dom.filterKeyword ? dom.filterKeyword.value : '';
+      const filtered = renderEventSelector();
+      if (filtered.length > 0 && !filtered.some((ev) => ev.id === state.currentEventId)) {
+        selectEvent(filtered[0].id);
+      }
+    }
+
+    if (dom.filterPrefecture) {
+      dom.filterPrefecture.addEventListener('change', onFilterChanged);
+    }
+    if (dom.filterKeyword) {
+      dom.filterKeyword.addEventListener('input', onFilterChanged);
+    }
   }
 
   function init() {
+    dom.filterPrefecture = $('filter-prefecture');
+    dom.filterKeyword = $('filter-keyword');
     dom.eventSelector = $('event-selector');
     dom.eventMetaChips = $('event-meta-chips');
     dom.courseNotice = $('course-notice');
@@ -1299,10 +1448,13 @@
 
     initMaps();
     bindEvents();
+    renderPrefectureFilter();
+    renderEventSelector();
 
-    if (state.events.length > 0) {
-      // 奈良マラソン2026 と 下関海響マラソン2026 があれば初期表示（どちらも選択可）
-      selectEvent(state.events[0].id);
+    if (state.eventIndex.length > 0) {
+      const urlParamId = new URLSearchParams(window.location.search).get('event');
+      const hasParam = urlParamId && state.eventIndex.some((e) => e.id === urlParamId);
+      selectEvent(hasParam ? urlParamId : state.eventIndex[0].id);
     }
   }
 

@@ -1,5 +1,5 @@
 -- MarathonViewerOSS 自動生成シードSQL
--- 生成日時: 2026-12-04T09:39:39.539Z
+-- 生成日時: 2026-12-04T09:46:51.308Z
 BEGIN;
 DELETE FROM events WHERE id = 'hofu-2026';
 INSERT INTO events (id, name, english_name, event_date, prefecture, city, distance_km, start_time, time_limit_minutes, finish_deadline, ouen_navi_supported, center_lat, center_lng, official_url, course_map_pdf_url) VALUES ('hofu-2026', '防府読売マラソン2026', 'Hofu Yomiuri Marathon 2026', '2026-12-06', '山口県', '防府市', 42.195, '10:40', 240, '14:40', 1, 34.032, 131.555, 'https://hofu-yomiuri.jp/', 'https://hofu-yomiuri.jp/wp-content/uploads/2026/06/course-map-0610.jpg');

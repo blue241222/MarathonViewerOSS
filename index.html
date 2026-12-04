@@ -13,6 +13,12 @@
     <div class="header-inner">
       <div class="brand-group">
         <span class="brand-badge">OSS版</span>
+        <div class="event-filter-bar">
+          <select id="filter-prefecture" class="filter-select" aria-label="都道府県で絞り込み">
+            <option value="">全国</option>
+          </select>
+          <input type="search" id="filter-keyword" class="filter-input" placeholder="大会名・都市検索" aria-label="大会名・都市で検索">
+        </div>
         <select id="event-selector" class="event-select" aria-label="大会を選択"></select>
         <div class="event-meta-chips" id="event-meta-chips"></div>
       </div>
@@ -258,7 +264,7 @@ Finish 03:51:40"></textarea>
   </footer>
 
   <script src="js/leaflet.js"></script>
-  <script src="dist/events_bundle.js"></script>
+  <script src="dist/events_index.js"></script>
   <script src="js/gpx-parser.js"></script>
   <script src="js/ouen-parser.js"></script>
   <script src="js/mascots.js"></script>

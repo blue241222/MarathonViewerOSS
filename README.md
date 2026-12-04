@@ -47,7 +47,8 @@ MarathonViewerOSS/
 │   ├── seed.sql               # build_db.js により自動生成される投入用SQL
 │   └── csv/                   # build_db.js により自動生成されるCSV群（スプレッドシート用）
 ├── dist/
-│   └── events_bundle.js       # 静的HTML/JSアプリから直接読み込めるバンドルJS
+│   ├── events_index.js        # 軽量な大会一覧メタデータ（アプリ初期表示用）
+│   └── events_bundle.js       # 全大会統合バンドルJS（単一ファイル配布向け）
 └── scripts/
     └── build_db.js            # JSON検証 ＋ SQL / CSV / JSバンドル自動生成スクリプト
 ```

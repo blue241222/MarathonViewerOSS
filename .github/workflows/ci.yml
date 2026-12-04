@@ -27,7 +27,7 @@ jobs:
 
       - name: Check generated artifacts are up to date
         run: |
-          git diff --exit-code -- dist/events_bundle.js db/csv/
+          git diff --exit-code -- dist/events_bundle.js dist/events_index.js dist/events/ db/csv/
           # db/seed.sql は生成日時コメント行(2行目)を除いて差分がないか検証
           git show HEAD:db/seed.sql | sed '2d' > /tmp/seed_head.sql
           sed '2d' db/seed.sql > /tmp/seed_now.sql

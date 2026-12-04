@@ -142,15 +142,42 @@ for (const file of files) {
 
 sqlLines.push('COMMIT;');
 
+const eventIndex = allEvents.map((ev) => ({
+  id: ev.id,
+  name: ev.name,
+  englishName: ev.englishName || '',
+  date: ev.date,
+  prefecture: ev.prefecture || '',
+  city: ev.city || '',
+  distanceKm: ev.distanceKm,
+  startTime: ev.startTime,
+  ouenNaviSupported: Boolean(ev.ouenNaviSupported)
+}));
+
+const distEventsDir = path.join(distDir, 'events');
+if (!fs.existsSync(distEventsDir)) fs.mkdirSync(distEventsDir, { recursive: true });
+
 fs.writeFileSync(path.join(dbDir, 'seed.sql'), sqlLines.join('\n') + '\n', 'utf-8');
 fs.writeFileSync(path.join(csvDir, 'events.csv'), '\uFEFF' + csvEvents.map((r) => r.map(csvCell).join(',')).join('\n') + '\n', 'utf-8');
 fs.writeFileSync(path.join(csvDir, 'gates.csv'), '\uFEFF' + csvGates.map((r) => r.map(csvCell).join(',')).join('\n') + '\n', 'utf-8');
 fs.writeFileSync(path.join(csvDir, 'aid_stations.csv'), '\uFEFF' + csvAids.map((r) => r.map(csvCell).join(',')).join('\n') + '\n', 'utf-8');
 fs.writeFileSync(
+  path.join(distDir, 'events_index.js'),
+  `// 自動生成ファイル（直接編集しないでください）\nwindow.MARATHON_EVENTS_INDEX = ${JSON.stringify(eventIndex)};\n`,
+  'utf-8'
+);
+fs.writeFileSync(
   path.join(distDir, 'events_bundle.js'),
   `// 自動生成ファイル（直接編集しないでください）\nwindow.MARATHON_EVENTS = ${JSON.stringify(allEvents)};\n`,
   'utf-8'
 );
+allEvents.forEach((ev) => {
+  fs.writeFileSync(
+    path.join(distEventsDir, `${ev.id}.js`),
+    `// 自動生成ファイル（直接編集しないでください）\nwindow.__onMarathonEventLoaded && window.__onMarathonEventLoaded(${JSON.stringify(ev.id)}, ${JSON.stringify(ev)});\n`,
+    'utf-8'
+  );
+});
 
 console.log(`検証＆ビルド完了: ${allEvents.length}大会`);
 allEvents.forEach((e) => {
