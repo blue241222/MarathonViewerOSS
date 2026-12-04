@@ -19,11 +19,19 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Validate event JSONs (schema, coordinates, dummy runners)
-        run: node scripts/validate_events.js
+      - name: Layer 1 (Static) & Validate event JSONs
+        run: npm run test:static
 
-      - name: Build bundle, SQL seed, and CSVs
-        run: node scripts/build_db.js | tee build_summary.txt
+      - name: Layer 2 (Unit)
+        run: npm run test:unit
+
+      - name: Layer 3 (Integration) & Build artifacts
+        run: |
+          npm run test:integration
+          node scripts/build_db.js | tee build_summary.txt
+
+      - name: Outside Layer (Mutation)
+        run: npm run test:mutation
 
       - name: Check generated artifacts are up to date
         run: |
