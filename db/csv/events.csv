@@ -1,0 +1,6 @@
+﻿id,name,englishName,date,prefecture,city,distanceKm,startTime,timeLimitMinutes,finishDeadline,ouenNaviSupported,officialUrl
+hofu-2026,防府読売マラソン2026,Hofu Yomiuri Marathon 2026,2026-12-06,山口県,防府市,42.195,10:40,240,14:40,TRUE,https://hofu-yomiuri.jp/
+ibusuki-2027,第44回いぶすき菜の花マラソン,44th Ibusuki Nanohana Marathon 2027,2027-01-10,鹿児島県,指宿市,42.195,09:00,480,17:00,TRUE,https://ibusuki-nanohana.com/
+kaikyo-2026,下関海響マラソン2026,Shimonoseki Kaikyo Marathon 2026,2026-11-01,山口県,下関市,42.195,08:30,360,14:30,TRUE,https://kaikyomarathon.jp/
+matsusaka-2026,みえ松阪マラソン2026,Mie Matsusaka Marathon 2026,2026-12-20,三重県,松阪市,42.195,09:00,420,16:00,TRUE,https://mie-matsusaka-marathon.jp/
+nara-2026,奈良マラソン2026,Nara Marathon 2026,2026-12-13,奈良県,奈良市・天理市,42.195,09:00,360,15:00,TRUE,https://www.nara-marathon.jp/

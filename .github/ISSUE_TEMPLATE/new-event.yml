@@ -1,0 +1,36 @@
+name: 大会追加リクエスト (New Event Request)
+description: 新しいフルマラソン大会のデータ追加をリクエストします
+title: "[大会追加] "
+labels: ["new-event"]
+body:
+  - type: input
+    id: event-name
+    attributes:
+      label: 大会名
+      placeholder: 例: 勝田全国マラソン 2027
+    validations:
+      required: true
+  - type: input
+    id: event-date
+    attributes:
+      label: 開催日
+      placeholder: 例: 2027-01-24
+    validations:
+      required: true
+  - type: input
+    id: official-url
+    attributes:
+      label: 公式サイトURL
+      placeholder: https://...
+    validations:
+      required: true
+  - type: input
+    id: course-map-url
+    attributes:
+      label: コースマップPDF / 要項URL（わかる範囲で）
+      placeholder: https://...
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補足事項
+      description: 応援navi対応の有無や特産エイド情報などがあればご記入ください。

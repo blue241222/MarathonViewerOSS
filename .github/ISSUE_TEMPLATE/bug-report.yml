@@ -1,0 +1,24 @@
+name: バグ・データ修正報告 (Bug / Data Fix)
+description: アプリの不具合や、コース・関門・エイドデータの誤りを報告します
+title: "[修正] "
+labels: ["bug"]
+body:
+  - type: input
+    id: target-event
+    attributes:
+      label: 対象の大会（アプリ全般の場合は「全般」）
+      placeholder: 例: 奈良マラソン2026
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 現象・誤りの内容
+      description: どの画面・どの地点で問題が起きているか、正しい情報（公式URL等）とあわせてお知らせください。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: ご利用環境（任意）
+      placeholder: 例: iPhone Safari / Windows Chrome

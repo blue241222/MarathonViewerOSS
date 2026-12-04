@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/marathon-viewer-oss/event.schema.json",
+  "title": "MarathonEventData",
+  "description": "汎用マラソンコース・エイド・関門・リプレイ用データベース統一スキーマ",
+  "type": "object",
+  "required": ["id", "name", "date", "distanceKm", "startTime", "checkpoints", "gates", "aidStations"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "一意の大会ID（例: nara-2026）" },
+    "name": { "type": "string", "description": "大会名（日本語）" },
+    "englishName": { "type": "string", "description": "大会名（英語）" },
+    "date": { "type": "string", "format": "date", "description": "開催日（YYYY-MM-DD）" },
+    "prefecture": { "type": "string" },
+    "city": { "type": "string" },
+    "distanceKm": { "type": "number", "minimum": 1 },
+    "startTime": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$", "description": "スタート時刻（HH:MM）" },
+    "timeLimitMinutes": { "type": "integer", "minimum": 1 },
+    "finishDeadline": { "type": "string", "pattern": "^[0-9]{2}:[0-9]{2}$" },
+    "ouenNaviSupported": { "type": "boolean" },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "officialUrl": { "type": "string" },
+        "guidelinesUrl": { "type": "string" },
+        "courseMapPdfUrl": { "type": "string" },
+        "gpxNote": { "type": "string" }
+      }
+    },
+    "mapConfig": {
+      "type": "object",
+      "required": ["center", "bounds"],
+      "properties": {
+        "center": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "zoom": { "type": "integer" },
+        "bounds": {
+          "type": "object",
+          "required": ["minLat", "maxLat", "minLng", "maxLng"],
+          "properties": {
+            "minLat": { "type": "number" },
+            "maxLat": { "type": "number" },
+            "minLng": { "type": "number" },
+            "maxLng": { "type": "number" }
+          }
+        }
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "description": "応援navi等と連動する公式記録計測ポイント（5km毎・中間点・Finish等）",
+      "items": {
+        "type": "object",
+        "required": ["id", "distanceKm", "label", "location"],
+        "properties": {
+          "id": { "type": "string" },
+          "distanceKm": { "type": "number" },
+          "label": { "type": "string" },
+          "location": { "type": "string" },
+          "address": { "type": "string" }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "description": "公式関門リスト",
+      "items": {
+        "type": "object",
+        "required": ["gateNo", "name", "distanceKm", "location", "closingTime"],
+        "properties": {
+          "gateNo": { "type": "integer" },
+          "name": { "type": "string" },
+          "distanceKm": { "type": "number" },
+          "intervalKm": { "type": "number" },
+          "location": { "type": "string" },
+          "closingTime": { "type": "string" }
+        }
+      }
+    },
+    "aidStations": {
+      "type": "array",
+      "description": "給水・給食エイド情報",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "distanceKm", "items"],
+        "properties": {
+          "id": { "type": "string" },
+          "stationNo": { "type": ["integer", "null"] },
+          "name": { "type": "string" },
+          "distanceKm": { "type": ["number", "null"] },
+          "intervalKm": { "type": ["number", "null"] },
+          "items": { "type": "array", "items": { "type": "string" } },
+          "isSpecial": { "type": "boolean" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "medicalPosts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["postNo", "name", "distanceKm", "location"],
+        "properties": {
+          "postNo": { "type": "integer" },
+          "name": { "type": "string" },
+          "distanceKm": { "type": "number" },
+          "location": { "type": "string" }
+        }
+      }
+    },
+    "elevationSummary": {
+      "type": "object",
+      "properties": {
+        "minElevationM": { "type": "number" },
+        "maxElevationM": { "type": "number" },
+        "elevationDiffM": { "type": "number" },
+        "notes": { "type": "string" },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["km", "elevationM", "label"],
+            "properties": {
+              "km": { "type": "number" },
+              "elevationM": { "type": "number" },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "sourceType": { "type": "string", "enum": ["waypoints", "gpx"] },
+        "gpxFile": { "type": ["string", "null"] },
+        "waypoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["km", "name", "lat", "lng"],
+            "properties": {
+              "km": { "type": ["number", "null"] },
+              "name": { "type": "string" },
+              "lat": { "type": "number" },
+              "lng": { "type": "number" },
+              "source": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "sampleRunners": {
+      "type": "array",
+      "description": "ダミー/サンプルのレースタイムデータ（実名は禁止）",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "color", "splits"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "bib": { "type": "string" },
+          "color": { "type": "string" },
+          "note": { "type": "string" },
+          "splits": { "type": "object" }
+        }
+      }
+    }
+  }
+}

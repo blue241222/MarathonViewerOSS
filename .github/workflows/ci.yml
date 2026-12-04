@@ -1,0 +1,56 @@
+name: Validate Events & Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run build_db.js and validate event JSONs
+        run: node scripts/build_db.js
+
+      - name: Validate JSON syntax and schema constraints
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const files = fs.readdirSync("events").filter(f => f.endsWith(".json"));
+            for (const file of files) {
+              const ev = JSON.parse(fs.readFileSync(path.join("events", file), "utf8"));
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || "")) {
+                throw new Error(`${file}: date must be YYYY-MM-DD`);
+              }
+              if (!/^\d{2}:\d{2}$/.test(ev.startTime || "")) {
+                throw new Error(`${file}: startTime must be HH:MM`);
+              }
+              if (typeof ev.distanceKm !== "number" || ev.distanceKm < 1) {
+                throw new Error(`${file}: invalid distanceKm`);
+              }
+              if (Array.isArray(ev.sampleRunners)) {
+                for (const r of ev.sampleRunners) {
+                  if (!r.id || !r.name || !r.splits) {
+                    throw new Error(`${file}: sampleRunners item missing id/name/splits`);
+                  }
+                }
+              }
+            }
+            console.log(`Validated ${files.length} event JSON files.`);
+          '
+
+      - name: Check generated artifacts are up to date
+        run: |
+          # seed.sql の先頭生成日時行を除いて差分がないか確認
+          git diff --exit-code -- dist/events_bundle.js db/csv/

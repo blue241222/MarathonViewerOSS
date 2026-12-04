@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarathonViewerOSS | 汎用マラソンコース・エイド・リプレイビューア</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-badge">OSS版</span>
+        <select id="event-selector" class="event-select" aria-label="大会を選択"></select>
+        <div class="event-meta-chips" id="event-meta-chips"></div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-upload-gpx" class="btn btn-sm" title="GPXファイルを読み込んでコースと高低差を更新">📂 GPX読込</button>
+        <button type="button" id="btn-upload-event-json" class="btn btn-sm" title="大会設定JSONファイルを読み込んで追加">📂 大会JSON</button>
+        <input type="file" id="input-gpx-file" class="hidden-file-input" accept=".gpx,application/gpx+xml,text/xml">
+        <input type="file" id="input-event-json-file" class="hidden-file-input" accept=".json,application/json">
+      </div>
+    </div>
+    <nav class="nav-tabs-wrap" aria-label="表示切替">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="map" role="tab" aria-selected="true">🗺️ コース＆エイド</button>
+        <button type="button" class="tab-btn" data-tab="replay" role="tab" aria-selected="false">🏁 レースリプレイ</button>
+        <button type="button" class="tab-btn" data-tab="stats" role="tab" aria-selected="false">📈 順位＆ラップ表</button>
+        <button type="button" class="tab-btn" data-tab="runners" role="tab" aria-selected="false">👥 ランナー＆DB手順</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-container">
+    <!-- Tab 1: コース＆エイド -->
+    <section id="tab-map" class="tab-panel active">
+      <div id="course-notice" class="notice-banner" style="display:none;"></div>
+      <div class="map-layout">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="map-card-title">コースマップ</h2>
+            <div id="map-tile-buttons" class="tile-switch-bar" style="margin-top:0;">
+              <button type="button" class="chip-btn active" data-tile="gsi_pale">地理院地図</button>
+              <button type="button" class="chip-btn" data-tile="gsi_photo">航空写真</button>
+              <button type="button" class="chip-btn" data-tile="osm">OSM</button>
+            </div>
+          </div>
+          <div id="course-map" class="map-box" aria-label="マラソンコース地図"></div>
+          <div class="tile-switch-bar" id="map-filter-buttons">
+            <button type="button" class="chip-btn active" data-filter="all">すべて</button>
+            <button type="button" class="chip-btn" data-filter="aid">🥤 給水・給食</button>
+            <button type="button" class="chip-btn" data-filter="gate">⏱️ 関門</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="spot-list-title">コース地点一覧</h2>
+            <span id="spot-count-badge" class="meta-chip">0件</span>
+          </div>
+          <div id="spot-list" class="spot-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⛰️ コース高低差プロファイル</h2>
+          <span id="elev-summary-text" class="meta-chip"></span>
+        </div>
+        <div id="course-elev-svg" class="elev-svg-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: レースリプレイ -->
+    <section id="tab-replay" class="tab-panel">
+      <div class="card">
+        <div class="replay-controls">
+          <button type="button" id="btn-replay-toggle" class="btn btn-primary">▶️ 再生</button>
+          <button type="button" id="btn-replay-reset" class="btn">⏮️ リセット</button>
+          <div class="clock-box">
+            <span class="clock-elapsed" id="replay-elapsed">00:00:00</span>
+            <span class="clock-real" id="replay-clock">現地 --:--:--</span>
+          </div>
+          <div class="speed-group" aria-label="再生速度">
+            <button type="button" class="speed-btn" data-speed="60">60x</button>
+            <button type="button" class="speed-btn" data-speed="120">120x</button>
+            <button type="button" class="speed-btn active" data-speed="300">300x</button>
+            <button type="button" class="speed-btn" data-speed="600">600x</button>
+          </div>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="replay-slider" min="0" max="21600" value="0" step="1" aria-label="レース経過時間スライダー">
+        </div>
+        <div id="checkpoint-jumps" class="jump-bar"></div>
+      </div>
+
+      <div class="replay-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🗺️ コース上ランニング位置</h2>
+            <label style="font-size:0.8rem;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="chk-follow-leader" checked> 先頭に自動追従
+            </label>
+          </div>
+          <div id="replay-map" class="map-box replay-map-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🏆 リアルタイム順位</h2>
+            <span id="replay-runner-count" class="meta-chip">0名</span>
+          </div>
+          <div id="barchart-container" class="barchart-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⛰️ 高低差上の位置</h2>
+        </div>
+        <div id="replay-elev-svg" class="elev-svg-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⚡ 追い抜き・順位変動ログ</h2>
+        </div>
+        <div id="overtake-log" class="overtake-log"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 順位＆ラップ表 -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📈 5kmごとの順位推移（バンプチャート）</h2>
+        </div>
+        <div id="bump-chart-svg" class="elev-svg-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⏱️ 5kmスプリット・ラップ詳細比較表</h2>
+          <button type="button" id="btn-export-csv" class="btn btn-sm">📥 CSV出力</button>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="split-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: ランナー管理＆DB連携 -->
+    <section id="tab-runners" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">👥 比較ランナー管理（応援navi記録取り込み）</h2>
+          <div class="header-actions">
+            <button type="button" id="btn-open-ouen-modal" class="btn btn-primary btn-sm">⚡ 応援naviコピペ取込</button>
+            <button type="button" id="btn-add-runner" class="btn btn-accent btn-sm">＋ 手動追加</button>
+            <button type="button" id="btn-reset-runners" class="btn btn-sm">🔄 サンプルに戻す</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <button type="button" id="btn-select-all" class="btn btn-sm">全選択</button>
+          <button type="button" id="btn-deselect-all" class="btn btn-sm">全解除</button>
+          <button type="button" id="btn-export-runners-json" class="btn btn-sm">📤 走者JSON保存</button>
+        </div>
+        <div id="runner-cards" class="runner-cards"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗄️ データベース導入＆大会追加ガイド</h2>
+        </div>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-top:0;">
+          このアプリは <code style="background:var(--surface-alt);padding:2px 5px;border-radius:4px;">events/*.json</code> を元データとして動作します。詳しいスキーマ・SQLite/Supabase/スプレッドシート導入手順は同梱の <code style="background:var(--surface-alt);padding:2px 5px;border-radius:4px;">README.md</code> と <code style="background:var(--surface-alt);padding:2px 5px;border-radius:4px;">db/schema.sql</code> を参照してください。
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-download-current-event" class="btn btn-sm">📥 表示中の大会JSONをダウンロード</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 応援naviコピペ取り込みモーダル -->
+  <div id="modal-ouen" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ouen-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-ouen-title" class="modal-title">⚡ 応援navi / ランナーズアップデート 記録取り込み</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="modal-ouen">✕ 閉じる</button>
+      </div>
+      <div class="form-field">
+        <label for="ouen-runner-name">ランナー名（表示名）</label>
+        <input type="text" id="ouen-runner-name" placeholder="例: ランナーE">
+      </div>
+      <div class="form-field">
+        <label for="ouen-raw-text">応援naviのタイム表をそのまま貼り付け</label>
+        <textarea id="ouen-raw-text" rows="8" placeholder="例:
+5km 00:26:10
+10km 00:52:30
+15km 01:18:50
+20km 01:45:40
+中間点 01:51:30
+25km 02:13:00
+30km 02:41:20
+35km 03:10:10
+40km 03:39:00
+Finish 03:51:40"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" data-close-modal="modal-ouen">キャンセル</button>
+        <button type="button" id="btn-submit-ouen" class="btn btn-primary">取り込んで追加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ランナー編集・手動追加モーダル -->
+  <div id="modal-runner" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-runner-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-runner-title" class="modal-title">ランナー情報の編集</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="modal-runner">✕ 閉じる</button>
+      </div>
+      <input type="hidden" id="edit-runner-id">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="edit-runner-name">名前</label>
+          <input type="text" id="edit-runner-name" required>
+        </div>
+        <div class="form-field">
+          <label for="edit-runner-bib">ゼッケン</label>
+          <input type="text" id="edit-runner-bib" placeholder="例: 1234">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="edit-runner-note">メモ</label>
+          <input type="text" id="edit-runner-note" placeholder="目標ペースなど">
+        </div>
+        <div class="form-field">
+          <label for="edit-runner-mascot">マスコットキャラ</label>
+          <select id="edit-runner-mascot"></select>
+        </div>
+      </div>
+      <div class="form-grid" id="edit-splits-grid"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+        <button type="button" class="btn" data-close-modal="modal-runner">キャンセル</button>
+        <button type="button" id="btn-save-runner" class="btn btn-primary">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div>※ 本アプリのコース・関門・エイド情報は有志による参考データです。最新の公式案内（開催要項・交通規制・関門時刻）は各大会公式サイトを必ずご確認ください。</div>
+    <div>MarathonViewerOSS (MIT License) · <a href="https://github.com/blue241222/MarathonViewerOSS" target="_blank" rel="noopener noreferrer">GitHub</a> · 地図タイル: 国土地理院 / OpenStreetMap</div>
+  </footer>
+
+  <script src="js/leaflet.js"></script>
+  <script src="dist/events_bundle.js"></script>
+  <script src="js/gpx-parser.js"></script>
+  <script src="js/ouen-parser.js"></script>
+  <script src="js/mascots.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
