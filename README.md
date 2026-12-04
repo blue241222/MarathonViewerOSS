@@ -29,6 +29,7 @@ MarathonViewerOSS/
 ├── README.md                  # 本ドキュメント
 ├── CONTRIBUTING.md            # 大会追加PR・コントリビューション手順
 ├── LICENSE                    # MITライセンス
+├── THIRD_PARTY_LICENSES.md    # 同梱ライブラリ・地図タイル等のライセンス表記
 ├── .github/                   # CIワークフロー・Issue / PRテンプレート
 ├── css/
 │   ├── leaflet.css            # 地図ライブラリCSS (Leaflet 1.9.4, BSD-2-Clause)
@@ -111,5 +112,15 @@ GitHub Pages / Cloudflare Workers Assets 等へフォルダごとアップロー
    - `sampleRunners` に実在人物の氏名・ゼッケンを含めないでください。
 5. **検証＆生成を実行する**
    ```bash
-   node scripts/build_db.js
+   npm test
    ```
+
+---
+
+## ライセンス・出典・免責事項
+
+- **本体ライセンス**: [MIT License](LICENSE)（Copyright (c) 2026 MarathonViewerOSS Contributors）
+- **サードパーティライセンス・出典**: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)（Leaflet 1.9.4 / 国土地理院タイル・標高タイル / OpenStreetMap / OSRM）
+- **プライバシー・データ保存**: ユーザーがアプリ上で追加・編集したランナー記録や GPX データはお使いのブラウザ内（`localStorage` / メモリ）のみで処理され、外部サーバーへ送信・保存されません。
+- **免責事項**: 収録されているコース・関門・エイド・高低差データは有志が公式資料等をもとに作成した参考情報であり、正確性・最新性・完全性を保証するものではありません。大会への参加・観戦にあたっては、必ず各大会公式サイトの最新の開催要項・交通規制・関門情報をご確認ください。本ソフトウェアおよびデータの利用により生じた損害について、開発者およびコントリビューターは一切の責任を負いません。
+
