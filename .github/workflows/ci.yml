@@ -19,38 +19,24 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Run build_db.js and validate event JSONs
-        run: node scripts/build_db.js
+      - name: Validate event JSONs (schema, coordinates, dummy runners)
+        run: node scripts/validate_events.js
 
-      - name: Validate JSON syntax and schema constraints
-        run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const files = fs.readdirSync("events").filter(f => f.endsWith(".json"));
-            for (const file of files) {
-              const ev = JSON.parse(fs.readFileSync(path.join("events", file), "utf8"));
-              if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || "")) {
-                throw new Error(`${file}: date must be YYYY-MM-DD`);
-              }
-              if (!/^\d{2}:\d{2}$/.test(ev.startTime || "")) {
-                throw new Error(`${file}: startTime must be HH:MM`);
-              }
-              if (typeof ev.distanceKm !== "number" || ev.distanceKm < 1) {
-                throw new Error(`${file}: invalid distanceKm`);
-              }
-              if (Array.isArray(ev.sampleRunners)) {
-                for (const r of ev.sampleRunners) {
-                  if (!r.id || !r.name || !r.splits) {
-                    throw new Error(`${file}: sampleRunners item missing id/name/splits`);
-                  }
-                }
-              }
-            }
-            console.log(`Validated ${files.length} event JSON files.`);
-          '
+      - name: Build bundle, SQL seed, and CSVs
+        run: node scripts/build_db.js | tee build_summary.txt
 
       - name: Check generated artifacts are up to date
         run: |
-          # seed.sql の先頭生成日時行を除いて差分がないか確認
           git diff --exit-code -- dist/events_bundle.js db/csv/
+          # db/seed.sql は生成日時コメント行(2行目)を除いて差分がないか検証
+          git show HEAD:db/seed.sql | sed '2d' > /tmp/seed_head.sql
+          sed '2d' db/seed.sql > /tmp/seed_now.sql
+          diff -u /tmp/seed_head.sql /tmp/seed_now.sql
+
+      - name: Write PR/Run Summary
+        if: always()
+        run: |
+          echo "### MarathonViewerOSS 検証＆ビルド結果" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat build_summary.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

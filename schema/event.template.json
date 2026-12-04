@@ -1,0 +1,103 @@
+{
+  "id": "sample-marathon-2027",
+  "name": "サンプルマラソン 2027",
+  "englishName": "Sample Marathon 2027",
+  "date": "2027-02-14",
+  "prefecture": "都道府県名",
+  "city": "市区町村名",
+  "distanceKm": 42.195,
+  "startTime": "09:00",
+  "timeLimitMinutes": 360,
+  "finishDeadline": "15:00",
+  "ouenNaviSupported": true,
+  "sources": {
+    "officialUrl": "https://example.com/official",
+    "guidelinesUrl": "https://example.com/guidelines",
+    "courseMapPdfUrl": "https://example.com/course.pdf",
+    "gpxNote": "公式コース図PDFと照合して作成"
+  },
+  "mapConfig": {
+    "center": [35.6812, 139.7671],
+    "zoom": 13,
+    "bounds": {
+      "minLat": 35.65,
+      "maxLat": 35.72,
+      "minLng": 139.70,
+      "maxLng": 139.82
+    }
+  },
+  "checkpoints": [
+    { "id": "start", "distanceKm": 0, "label": "Start", "location": "スタート会場" },
+    { "id": "5k", "distanceKm": 5, "label": "5km", "location": "5km地点" },
+    { "id": "10k", "distanceKm": 10, "label": "10km", "location": "10km地点" },
+    { "id": "15k", "distanceKm": 15, "label": "15km", "location": "15km地点" },
+    { "id": "20k", "distanceKm": 20, "label": "20km", "location": "20km地点" },
+    { "id": "half", "distanceKm": 21.0975, "label": "中間点", "location": "中間地点" },
+    { "id": "25k", "distanceKm": 25, "label": "25km", "location": "25km地点" },
+    { "id": "30k", "distanceKm": 30, "label": "30km", "location": "30km地点" },
+    { "id": "35k", "distanceKm": 35, "label": "35km", "location": "35km地点" },
+    { "id": "40k", "distanceKm": 40, "label": "40km", "location": "40km地点" },
+    { "id": "finish", "distanceKm": 42.195, "label": "Finish", "location": "フィニッシュ会場" }
+  ],
+  "gates": [
+    {
+      "gateNo": 1,
+      "name": "第1関門",
+      "distanceKm": 15.0,
+      "intervalKm": 15.0,
+      "location": "○○交差点付近",
+      "closingTime": "11:15"
+    }
+  ],
+  "aidStations": [
+    {
+      "id": "aid-1",
+      "stationNo": 1,
+      "name": "第1給水所",
+      "distanceKm": 5.0,
+      "intervalKm": 5.0,
+      "items": ["水", "スポーツドリンク"],
+      "isSpecial": false,
+      "note": ""
+    }
+  ],
+  "elevationSummary": {
+    "minElevationM": 5,
+    "maxElevationM": 40,
+    "elevationDiffM": 35,
+    "totalAscentM": 120,
+    "notes": "国土地理院標高タイル等で生成",
+    "keyPoints": [
+      { "km": 0, "elevationM": 10, "label": "Start" },
+      { "km": 42.195, "elevationM": 10, "label": "Finish" }
+    ]
+  },
+  "route": {
+    "sourceType": "points",
+    "points": [
+      { "km": 0, "lat": 35.6812, "lng": 139.7671, "name": "Start" },
+      { "km": 42.195, "lat": 35.6812, "lng": 139.7671, "name": "Finish" }
+    ]
+  },
+  "sampleRunners": [
+    {
+      "id": "sample-a",
+      "name": "サンプルランナーA（サブ4ペース）",
+      "bib": "1001",
+      "color": "#2563eb",
+      "note": "ダミーデータ",
+      "splits": {
+        "5k": "00:28:00",
+        "10k": "00:56:00",
+        "15k": "01:24:00",
+        "20k": "01:52:00",
+        "half": "01:58:10",
+        "25k": "02:20:00",
+        "30k": "02:48:00",
+        "35k": "03:17:00",
+        "40k": "03:46:00",
+        "finish": "03:58:30"
+      }
+    }
+  ]
+}

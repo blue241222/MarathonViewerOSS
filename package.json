@@ -1,0 +1,12 @@
+{
+  "name": "marathon-viewer-oss",
+  "version": "1.0.0",
+  "private": true,
+  "description": "オープンソース版マラソンコース・エイド・関門・リプレイビューア＆大会データ基盤",
+  "scripts": {
+    "validate": "node scripts/validate_events.js",
+    "build": "node scripts/build_db.js",
+    "test": "npm run validate && npm run build"
+  },
+  "license": "MIT"
+}
