@@ -101,11 +101,15 @@ test('Geo: haversineKm & interpolateLatLngAtKm compute accurate coordinates', ()
   assert.equal(Geo.interpolateLatLngAtKm([], 5), null);
 });
 
-test('Mascot: resolves event-specific and fallback mascots', () => {
-  const naraFirst = Mascot.getDefaultMascotId('nara-2026', 0);
-  assert.equal(naraFirst, 'deer');
-  const matsusakaFirst = Mascot.getDefaultMascotId('matsusaka-2026', 0);
-  assert.equal(matsusakaFirst, 'cow');
-  const custom = Mascot.resolveMascotId({ mascot: 'cat' }, 'nara-2026', 0);
-  assert.equal(custom, 'cat');
+test('Mascot: resolves runner styles, legacy IDs, and renders articulated figure SVG', () => {
+  assert.equal(Mascot.getDefaultMascotId('nara-2026', 0), 'cap');
+  assert.equal(Mascot.getDefaultMascotId('matsusaka-2026', 1), 'headband');
+  assert.equal(Mascot.resolveMascotId({ mascot: 'visor' }, 'nara-2026', 0), 'visor');
+  // Legacy animal IDs map cleanly to new runner styles
+  assert.equal(Mascot.resolveMascotId({ mascot: 'deer' }, 'nara-2026', 0), 'cap');
+  assert.equal(Mascot.resolveMascotId({ mascot: 'cat' }, 'nara-2026', 0), 'aero');
+  const fig = Mascot.renderRunnerFigureGroup('ponytail', '#ef4444', 1.2, 0.3, 'run');
+  assert.ok(fig.includes('polyline') && fig.includes('#ef4444'));
+  const fin = Mascot.renderRunningMascotSvg('cap', '#2563eb', 38, 0, 'finish');
+  assert.ok(fin.includes('<svg') && fin.includes('#2563eb'));
 });

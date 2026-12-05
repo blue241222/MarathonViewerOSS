@@ -1,241 +1,208 @@
 /**
- * MarathonViewerOSS - マスコットキャラクターSVG＆アニメーションヘルパー
- * すべての大会で使える可愛い走るマスコットキャラクター群を提供します。
+ * MarathonViewerOSS - ランナーキャラクターSVG＆走行アニメーションヘルパー
+ * 海峡コース進捗シミュレーター型の関節可動ランナー（脚・腕・前傾・フィニッシュポーズ）を
+ * 複数のスタイルバリエーションで描画します。
  */
 (function (window) {
   'use strict';
 
   const MASCOT_CATALOG = [
-    { id: 'deer', label: '🦌 しかランナー' },
-    { id: 'fugu', label: '🐡 ふぐランナー' },
-    { id: 'cow', label: '🐄 うしランナー' },
-    { id: 'rabbit', label: '🐰 うさぎランナー' },
-    { id: 'bear', label: '🐻 くまランナー' },
-    { id: 'cat', label: '🐱 ねこランナー' },
-    { id: 'shiba', label: '🐶 しば犬ランナー' }
+    { id: 'cap', label: '🧢 キャップランナー' },
+    { id: 'headband', label: '🎀 ハチマキランナー' },
+    { id: 'visor', label: '🕶️ バイザー＆サングラス' },
+    { id: 'ponytail', label: '🏃‍♀️ ポニーテール' },
+    { id: 'bandana', label: '🧣 バンダナランナー' },
+    { id: 'aero', label: '⚡ エリートサングラス' },
+    { id: 'beanie', label: '🎩 ニット帽ランナー' }
   ];
 
+  // 旧バージョンの動物IDがlocalStorageに残っている場合の互換マップ
+  const LEGACY_STYLE_MAP = {
+    deer: 'cap',
+    fugu: 'headband',
+    cow: 'visor',
+    rabbit: 'ponytail',
+    bear: 'bandana',
+    cat: 'aero',
+    shiba: 'beanie'
+  };
+
   function getDefaultMascotId(eventId, index) {
-    const id = String(eventId || '').toLowerCase();
-    let order = ['rabbit', 'bear', 'cat', 'shiba', 'deer', 'fugu', 'cow'];
-    if (id.includes('nara')) {
-      order = ['deer', 'rabbit', 'bear', 'cat', 'shiba', 'fugu'];
-    } else if (id.includes('kaikyo') || id.includes('hofu')) {
-      order = ['fugu', 'rabbit', 'cat', 'bear', 'shiba', 'deer'];
-    } else if (id.includes('matsusaka')) {
-      order = ['cow', 'rabbit', 'bear', 'cat', 'shiba', 'deer'];
-    } else if (id.includes('ibusuki')) {
-      order = ['shiba', 'rabbit', 'bear', 'cat', 'cow', 'deer'];
-    }
+    const order = ['cap', 'headband', 'visor', 'ponytail', 'bandana', 'aero', 'beanie'];
     return order[Math.abs(index || 0) % order.length];
   }
 
   function resolveMascotId(runner, eventId, index) {
-    if (runner && runner.mascot && MASCOT_CATALOG.some((m) => m.id === runner.mascot)) {
-      return runner.mascot;
+    if (runner && runner.mascot) {
+      if (MASCOT_CATALOG.some((m) => m.id === runner.mascot)) {
+        return runner.mascot;
+      }
+      if (LEGACY_STYLE_MAP[runner.mascot]) {
+        return LEGACY_STYLE_MAP[runner.mascot];
+      }
     }
     return getDefaultMascotId(eventId, index);
   }
 
-  function buildHeadSvg(mascotId) {
-    switch (mascotId) {
-      case 'deer':
+  function buildHeadgearSvg(styleId, head, color, phase, pose) {
+    const hx = head.x;
+    const hy = head.y;
+    const flutter = pose === 'run' ? Math.sin(phase * 1.4) * 2.2 : 0;
+
+    switch (styleId) {
+      case 'headband':
         return `
-          <!-- 角 -->
-          <path d="M14 9 L11 3 M12.5 6 L10 6 M26 9 L29 3 M27.5 6 L30 6" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
-          <!-- 耳 -->
-          <ellipse cx="11" cy="12" rx="3.2" ry="1.8" transform="rotate(-25 11 12)" fill="#d97706" stroke="#78350f" stroke-width="1"/>
-          <ellipse cx="29" cy="12" rx="3.2" ry="1.8" transform="rotate(25 29 12)" fill="#d97706" stroke="#78350f" stroke-width="1"/>
-          <!-- 顔 -->
-          <circle cx="20" cy="14.5" r="7.2" fill="#f59e0b" stroke="#78350f" stroke-width="1.2"/>
-          <ellipse cx="20" cy="17.2" rx="4.2" ry="2.8" fill="#fef3c7"/>
-          <!-- 目・鼻 -->
-          <circle cx="17.4" cy="13.5" r="1.15" fill="#1e293b"/>
-          <circle cx="22.6" cy="13.5" r="1.15" fill="#1e293b"/>
-          <circle cx="21.5" cy="16.4" r="1.2" fill="#451a03"/>
-          <circle cx="16" cy="15.8" r="1.1" fill="#fb7185" opacity="0.55"/>
-          <circle cx="24" cy="15.8" r="1.1" fill="#fb7185" opacity="0.55"/>
+          <!-- 髪 -->
+          <path d="M ${(hx - 5.2).toFixed(1)} ${(hy - 0.5).toFixed(1)} A 5.3 5.3 0 0 1 ${(hx + 4.8).toFixed(1)} ${(hy - 2.2).toFixed(1)} Q ${(hx + 1.5).toFixed(1)} ${(hy - 4.2).toFixed(1)} ${(hx - 5.2).toFixed(1)} ${(hy - 0.5).toFixed(1)} Z" fill="#1e293b"/>
+          <!-- ハチマキ本体＆なびくリボン -->
+          <line x1="${(hx - 5.3).toFixed(1)}" y1="${(hy - 1.5).toFixed(1)}" x2="${(hx + 5.1).toFixed(1)}" y2="${(hy - 2.1).toFixed(1)}" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+          <line x1="${(hx - 5.1).toFixed(1)}" y1="${(hy - 1.5).toFixed(1)}" x2="${(hx - 11.2).toFixed(1)}" y2="${(hy - 2.6 + flutter).toFixed(1)}" stroke="${color}" stroke-width="1.9" stroke-linecap="round"/>
+          <line x1="${(hx - 5.1).toFixed(1)}" y1="${(hy - 1.1).toFixed(1)}" x2="${(hx - 10.2).toFixed(1)}" y2="${(hy + 0.4 + flutter * 0.7).toFixed(1)}" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
         `;
-      case 'cow':
+      case 'visor':
         return `
-          <!-- ツノ・耳 -->
-          <path d="M14.5 9.2 Q12.5 5.5 14.5 4.8 M25.5 9.2 Q27.5 5.5 25.5 4.8" fill="none" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="11.2" cy="11.8" rx="3" ry="1.6" transform="rotate(-20 11.2 11.8)" fill="#1e293b"/>
-          <ellipse cx="28.8" cy="11.8" rx="3" ry="1.6" transform="rotate(20 28.8 11.8)" fill="#1e293b"/>
-          <!-- 顔（ホルスタイン柄） -->
-          <circle cx="20" cy="14.6" r="7.2" fill="#ffffff" stroke="#1e293b" stroke-width="1.2"/>
-          <path d="M14 10.5 Q18 9 19.5 12 Q16 14 13.5 12.5 Z" fill="#1e293b"/>
-          <path d="M22.5 9.5 Q26.5 10.5 26.5 13.5 Q23 13 22 10.5 Z" fill="#1e293b"/>
-          <!-- 目・ピンクの鼻 -->
-          <circle cx="17.4" cy="13.8" r="1.1" fill="#0f172a"/>
-          <circle cx="22.8" cy="13.8" r="1.1" fill="#0f172a"/>
-          <ellipse cx="20.4" cy="17.6" rx="4.4" ry="2.6" fill="#fbcfe8" stroke="#be185d" stroke-width="0.9"/>
-          <circle cx="18.8" cy="17.6" r="0.8" fill="#be185d"/>
-          <circle cx="22.0" cy="17.6" r="0.8" fill="#be185d"/>
+          <!-- 髪 -->
+          <path d="M ${(hx - 5.0).toFixed(1)} ${(hy - 1.0).toFixed(1)} A 5.2 5.2 0 0 1 ${(hx + 4.2).toFixed(1)} ${(hy - 3.2).toFixed(1)} Z" fill="#334155"/>
+          <!-- サンバイザー -->
+          <line x1="${(hx - 5.3).toFixed(1)}" y1="${(hy - 1.8).toFixed(1)}" x2="${(hx + 5.2).toFixed(1)}" y2="${(hy - 2.0).toFixed(1)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="${(hx + 3.6).toFixed(1)}" y1="${(hy - 2.0).toFixed(1)}" x2="${(hx + 9.2).toFixed(1)}" y2="${(hy - 1.2).toFixed(1)}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- サングラス -->
+          <rect x="${(hx + 1.2).toFixed(1)}" y="${(hy - 1.2).toFixed(1)}" width="4.4" height="2.2" rx="1" fill="#0f172a"/>
         `;
-      case 'fugu':
+      case 'ponytail':
         return `
-          <!-- ヒレ -->
-          <path d="M10.5 14 L7 11.5 L7.5 16.5 Z" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
-          <!-- ふっくら体兼顔 -->
-          <ellipse cx="20" cy="14.5" rx="8.8" ry="7.4" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
-          <path d="M12.5 16.5 Q20 22 27.5 16.5 Q26.5 21.5 20 21.8 Q13.5 21.5 12.5 16.5 Z" fill="#ffffff"/>
-          <!-- トゲ模様 -->
-          <circle cx="16" cy="10" r="0.7" fill="#a16207"/>
-          <circle cx="20" cy="9" r="0.7" fill="#a16207"/>
-          <circle cx="24" cy="10.2" r="0.7" fill="#a16207"/>
-          <!-- 目・口 -->
-          <circle cx="18.2" cy="13.5" r="1.3" fill="#0f172a"/>
-          <circle cx="23.8" cy="13.5" r="1.3" fill="#0f172a"/>
-          <circle cx="21.4" cy="16.2" r="1.1" fill="#fb7185"/>
+          <!-- 髪＆揺れるポニーテール -->
+          <path d="M ${(hx - 5.3).toFixed(1)} ${(hy - 0.2).toFixed(1)} A 5.3 5.3 0 0 1 ${(hx + 4.8).toFixed(1)} ${(hy - 1.8).toFixed(1)} Q ${(hx + 1.0).toFixed(1)} ${(hy - 3.0).toFixed(1)} ${(hx - 5.3).toFixed(1)} ${(hy - 0.2).toFixed(1)} Z" fill="#451a03"/>
+          <path d="M ${(hx - 5.0).toFixed(1)} ${(hy - 1.4).toFixed(1)} Q ${(hx - 9.8).toFixed(1)} ${(hy - 3.8 + flutter).toFixed(1)} ${(hx - 12.2).toFixed(1)} ${(hy + 1.4 + flutter * 1.1).toFixed(1)}" fill="none" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="${(hx - 5.2).toFixed(1)}" cy="${(hy - 1.5).toFixed(1)}" r="1.5" fill="${color}"/>
         `;
-      case 'cow':
+      case 'bandana':
         return `
-          <!-- ツノ・耳 -->
-          <path d="M14 9 Q11.5 5.5 14 4.5" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M26 9 Q28.5 5.5 26 4.5" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="11.2" cy="11.5" rx="2.8" ry="1.6" transform="rotate(-20 11.2 11.5)" fill="#1e293b"/>
-          <ellipse cx="28.8" cy="11.5" rx="2.8" ry="1.6" transform="rotate(20 28.8 11.5)" fill="#1e293b"/>
-          <!-- 顔（黒毛和種＋牛柄） -->
-          <circle cx="20" cy="14.8" r="7.2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
-          <circle cx="16.2" cy="11.5" r="2.2" fill="#f8fafc" opacity="0.9"/>
-          <!-- ピンクのお鼻 -->
-          <ellipse cx="20.4" cy="17.6" rx="4.6" ry="2.8" fill="#fbcfe8" stroke="#f472b6" stroke-width="0.9"/>
-          <circle cx="18.8" cy="17.5" r="0.8" fill="#be185d"/>
-          <circle cx="22.0" cy="17.5" r="0.8" fill="#be185d"/>
-          <!-- 目 -->
-          <circle cx="17.4" cy="13.4" r="1.15" fill="#ffffff"/>
-          <circle cx="17.5" cy="13.4" r="0.65" fill="#0f172a"/>
-          <circle cx="23.0" cy="13.4" r="1.15" fill="#ffffff"/>
-          <circle cx="23.1" cy="13.4" r="0.65" fill="#0f172a"/>
+          <!-- バンダナ -->
+          <path d="M ${(hx - 5.3).toFixed(1)} ${(hy - 0.8).toFixed(1)} A 5.3 5.3 0 0 1 ${(hx + 5.2).toFixed(1)} ${(hy - 1.0).toFixed(1)} Z" fill="${color}"/>
+          <path d="M ${(hx - 5.0).toFixed(1)} ${(hy - 1.2).toFixed(1)} L ${(hx - 9.4).toFixed(1)} ${(hy - 3.0 + flutter * 0.6).toFixed(1)} L ${(hx - 8.6).toFixed(1)} ${(hy + 0.6 + flutter * 0.6).toFixed(1)} Z" fill="${color}"/>
+          <line x1="${(hx - 4.8).toFixed(1)}" y1="${(hy - 1.2).toFixed(1)}" x2="${(hx + 4.8).toFixed(1)}" y2="${(hy - 1.3).toFixed(1)}" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="2,2"/>
         `;
-      case 'rabbit':
+      case 'aero':
         return `
-          <!-- 長い耳 -->
-          <ellipse cx="16.2" cy="6.2" rx="2.3" ry="5.5" transform="rotate(-8 16.2 6.2)" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
-          <ellipse cx="16.2" cy="6.4" rx="1.1" ry="3.4" transform="rotate(-8 16.2 6.4)" fill="#fda4af"/>
-          <ellipse cx="23.8" cy="6.2" rx="2.3" ry="5.5" transform="rotate(8 23.8 6.2)" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
-          <ellipse cx="23.8" cy="6.4" rx="1.1" ry="3.4" transform="rotate(8 23.8 6.4)" fill="#fda4af"/>
-          <!-- 顔 -->
-          <circle cx="20" cy="15" r="7" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
-          <circle cx="17.5" cy="14.2" r="1.15" fill="#1e293b"/>
-          <circle cx="22.8" cy="14.2" r="1.15" fill="#1e293b"/>
-          <ellipse cx="20.5" cy="16.2" rx="1.1" ry="0.8" fill="#fb7185"/>
-          <circle cx="15.8" cy="16.2" r="1.2" fill="#fda4af" opacity="0.7"/>
-          <circle cx="24.4" cy="16.2" r="1.2" fill="#fda4af" opacity="0.7"/>
+          <!-- スポーティヘア -->
+          <path d="M ${(hx - 5.4).toFixed(1)} ${(hy - 0.8).toFixed(1)} A 5.4 5.4 0 0 1 ${(hx + 5.0).toFixed(1)} ${(hy - 1.8).toFixed(1)} L ${(hx + 2.0).toFixed(1)} ${(hy - 3.2).toFixed(1)} L ${(hx - 5.4).toFixed(1)} ${(hy - 0.8).toFixed(1)} Z" fill="#0f172a"/>
+          <!-- ラップアラウンド・レーシングサングラス -->
+          <path d="M ${(hx + 0.2).toFixed(1)} ${(hy - 1.3).toFixed(1)} L ${(hx + 5.8).toFixed(1)} ${(hy - 1.0).toFixed(1)} L ${(hx + 5.0).toFixed(1)} ${(hy + 1.1).toFixed(1)} L ${(hx + 0.8).toFixed(1)} ${(hy + 0.7).toFixed(1)} Z" fill="#0ea5e9" stroke="#0f172a" stroke-width="0.9"/>
         `;
-      case 'bear':
+      case 'beanie':
         return `
-          <!-- 丸耳 -->
-          <circle cx="13.5" cy="9.5" r="2.8" fill="#a16207" stroke="#451a03" stroke-width="1.1"/>
-          <circle cx="26.5" cy="9.5" r="2.8" fill="#a16207" stroke="#451a03" stroke-width="1.1"/>
-          <!-- 顔 -->
-          <circle cx="20" cy="14.8" r="7.2" fill="#b45309" stroke="#451a03" stroke-width="1.2"/>
-          <ellipse cx="20.5" cy="16.8" rx="3.4" ry="2.4" fill="#fde68a"/>
-          <circle cx="17.5" cy="13.6" r="1.15" fill="#0f172a"/>
-          <circle cx="22.8" cy="13.6" r="1.15" fill="#0f172a"/>
-          <circle cx="20.8" cy="16.1" r="1.15" fill="#451a03"/>
+          <!-- ニット帽＆ポンポン -->
+          <path d="M ${(hx - 5.4).toFixed(1)} ${(hy - 0.8).toFixed(1)} A 5.4 5.8 0 0 1 ${(hx + 5.3).toFixed(1)} ${(hy - 0.8).toFixed(1)} Z" fill="${color}"/>
+          <line x1="${(hx - 5.4).toFixed(1)}" y1="${(hy - 0.8).toFixed(1)}" x2="${(hx + 5.3).toFixed(1)}" y2="${(hy - 0.8).toFixed(1)}" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="${(hx - 1.0).toFixed(1)}" cy="${(hy - 7.0).toFixed(1)}" r="2.2" fill="#ffffff" stroke="${color}" stroke-width="1"/>
         `;
-      case 'cat':
-        return `
-          <!-- 三角耳 -->
-          <polygon points="12.5,12 14,5.5 18,9.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.1"/>
-          <polygon points="27.5,12 26,5.5 22,9.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.1"/>
-          <!-- 顔 -->
-          <circle cx="20" cy="15" r="7.1" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
-          <circle cx="17.6" cy="14.3" r="1.15" fill="#0f172a"/>
-          <circle cx="22.8" cy="14.3" r="1.15" fill="#0f172a"/>
-          <polygon points="20.2,16.5 21.5,15.5 19.2,15.5" fill="#fb7185"/>
-          <path d="M12.5 14.5 L15.5 15 M12.5 16.5 L15.5 16.2 M27.5 14.5 L24.5 15 M27.5 16.5 L24.5 16.2" stroke="#64748b" stroke-width="0.9" stroke-linecap="round"/>
-        `;
-      case 'cow':
-        return `
-          <!-- ツノ・耳 -->
-          <path d="M13.5 9.5 Q11 6 12.5 4.5" fill="none" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M26.5 9.5 Q29 6 27.5 4.5" fill="none" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="10.8" cy="12" rx="3" ry="1.6" transform="rotate(-20 10.8 12)" fill="#1e293b"/>
-          <ellipse cx="29.2" cy="12" rx="3" ry="1.6" transform="rotate(20 29.2 12)" fill="#1e293b"/>
-          <!-- 顔（黒毛和種＋牛柄） -->
-          <circle cx="20" cy="14.8" r="7.4" fill="#ffffff" stroke="#1e293b" stroke-width="1.2"/>
-          <path d="M13.5 11.5 Q17 9 20.5 12 Q18 15 14 14 Z" fill="#1e293b"/>
-          <path d="M22.5 8.5 Q26.5 9.5 27 13.5 Q24 13.5 22.5 11 Z" fill="#1e293b"/>
-          <!-- ピンクの鼻口部 -->
-          <ellipse cx="20" cy="18.2" rx="4.8" ry="2.8" fill="#fbcfe8" stroke="#f472b6" stroke-width="0.9"/>
-          <circle cx="18.3" cy="18.2" r="0.8" fill="#9d174d"/>
-          <circle cx="21.7" cy="18.2" r="0.8" fill="#9d174d"/>
-          <!-- 目 -->
-          <circle cx="17.2" cy="14" r="1.15" fill="#0f172a"/>
-          <circle cx="22.8" cy="14" r="1.15" fill="#0f172a"/>
-        `;
-      case 'shiba':
+      case 'cap':
       default:
         return `
-          <!-- 柴犬耳 -->
-          <polygon points="12.5,12 13.5,5.8 18,9.8" fill="#ea580c" stroke="#7c2d12" stroke-width="1.1"/>
-          <polygon points="27.5,12 26.5,5.8 22,9.8" fill="#ea580c" stroke="#7c2d12" stroke-width="1.1"/>
-          <!-- 顔 -->
-          <circle cx="20" cy="15" r="7.2" fill="#f97316" stroke="#7c2d12" stroke-width="1.2"/>
-          <path d="M13 16 Q20 14.2 27 16 Q26.5 22 20 22 Q13.5 22 13 16 Z" fill="#fff7ed"/>
-          <!-- まろ眉 -->
-          <circle cx="17.5" cy="11.7" r="0.9" fill="#fff7ed"/>
-          <circle cx="22.5" cy="11.7" r="0.9" fill="#fff7ed"/>
-          <!-- 目・鼻 -->
-          <circle cx="17.5" cy="14.2" r="1.15" fill="#0f172a"/>
-          <circle cx="22.8" cy="14.2" r="1.15" fill="#0f172a"/>
-          <circle cx="20.6" cy="16.4" r="1.2" fill="#1e293b"/>
+          <!-- キャップ（海峡シミュレーター標準スタイル） -->
+          <path d="M ${(hx - 5.2).toFixed(1)} ${(hy - 0.6).toFixed(1)} A 5.2 5.2 0 0 1 ${(hx + 5.2).toFixed(1)} ${(hy - 0.6).toFixed(1)} Z" fill="${color}"/>
+          <line x1="${(hx + 4.0).toFixed(1)}" y1="${(hy - 1.0).toFixed(1)}" x2="${(hx + 8.6).toFixed(1)}" y2="${(hy - 0.4).toFixed(1)}" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/>
         `;
     }
   }
 
   /**
-   * 走る全身SVGマスコットを生成
+   * 関節可動の走るランナーSVGグループを生成（足元が原点 (0,0)、高さ約42px）
+   * 海峡コース進捗シミュレーターと同じキネマティクスで脚・腕・前傾・ゴールポーズを描画。
    */
-  function renderRunningMascotSvg(mascotId, color, sizePx) {
-    const size = sizePx || 36;
+  function renderRunnerFigureGroup(styleId, color, phase, lean, pose) {
     const jersey = color || '#2563eb';
-    const head = buildHeadSvg(mascotId);
+    const ph = typeof phase === 'number' ? phase : 0.7;
+    const ln = typeof lean === 'number' ? lean : 0.28;
+    const ps = pose || 'run';
+
+    const hip = { x: 0, y: -19 };
+    const sh = { x: hip.x + Math.sin(ln) * 13, y: hip.y - Math.cos(ln) * 13 };
+    const head = { x: sh.x + Math.sin(ln) * 7 + 1, y: sh.y - Math.cos(ln) * 7 };
+    const SKIN = '#f5c9a0';
+    const pt = (p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+
+    const leg = (p) => {
+      const a = ps === 'run' ? 0.95 * Math.sin(p) : 0.08 * (p > 3 ? 1 : -1);
+      const knee = { x: hip.x + 10 * Math.sin(a), y: hip.y + 10 * Math.cos(a) };
+      const flex = ps === 'run' ? 0.35 + 0.95 * (0.5 - 0.5 * Math.sin(p - 0.7)) : 0.05;
+      const b = a - flex;
+      const ankle = { x: knee.x + 10 * Math.sin(b), y: knee.y + 10 * Math.cos(b) };
+      return { knee, ankle, foot: { x: ankle.x + 4, y: ankle.y + 0.6 } };
+    };
+
+    const arm = (p, side) => {
+      if (ps === 'finish') {
+        const el = { x: sh.x + side * 4.2, y: sh.y - 6.2 };
+        return { el, hand: { x: el.x + side * 3.0, y: el.y - 6.2 } };
+      }
+      const c = ps === 'run' ? -0.9 * Math.sin(p) : 0.1 * side;
+      const el = { x: sh.x + 7 * Math.sin(c), y: sh.y + 7 * Math.cos(c) };
+      const d = c + (ps === 'run' ? 1.9 : 0.4);
+      return { el, hand: { x: el.x + 6.5 * Math.sin(d), y: el.y + 6.5 * Math.cos(d) } };
+    };
+
+    const legFar = leg(ph + Math.PI);
+    const legNear = leg(ph);
+    const armFar = arm(ph, 1);
+    const armNear = arm(ph + Math.PI, -1);
+    const lowest = Math.max(legFar.ankle.y, legNear.ankle.y) + 1;
+    const mid = { x: (hip.x + sh.x) / 2, y: (hip.y + sh.y) / 2 };
+
+    const legSvg = (l, op, cls) => `
+      <g class="${cls}">
+        <polyline points="${pt(hip)} ${pt(l.knee)} ${pt(l.ankle)}" fill="none" stroke="#334155" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>
+        <line x1="${l.ankle.x.toFixed(1)}" y1="${l.ankle.y.toFixed(1)}" x2="${l.foot.x.toFixed(1)}" y2="${l.foot.y.toFixed(1)}" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round" opacity="${op}"/>
+      </g>`;
+
+    const armSvg = (a, op, cls) => `
+      <g class="${cls}">
+        <polyline points="${pt(sh)} ${pt(a.el)} ${pt(a.hand)}" fill="none" stroke="${SKIN}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>
+      </g>`;
+
+    const headgear = buildHeadgearSvg(styleId, head, jersey, ph, ps);
+
     return `
-      <svg class="mascot-svg" width="${size}" height="${Math.round(size * 1.1)}" viewBox="0 0 40 44" aria-hidden="true">
-        <ellipse cx="20" cy="40.5" rx="9" ry="2.4" fill="rgba(15,23,42,0.18)"/>
-        <g class="mascot-leg-l">
-          <path d="M17.5 30 L14 38 L16.5 39" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <ellipse cx="16.5" cy="39" rx="2.4" ry="1.4" fill="${jersey}"/>
-        </g>
-        <g class="mascot-leg-r">
-          <path d="M22.5 30 L26.5 37 L29 36.5" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <ellipse cx="28.5" cy="37" rx="2.4" ry="1.4" fill="${jersey}"/>
-        </g>
-        <g class="mascot-body">
-          <!-- 左腕（後ろ） -->
-          <g class="mascot-arm-l">
-            <path d="M15 23 L10.5 26.5" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
-          </g>
-          <!-- ランニングユニフォーム -->
-          <rect x="14" y="21" width="12" height="10.5" rx="4.5" fill="${jersey}" stroke="#ffffff" stroke-width="1.3"/>
-          <rect x="16.5" y="23.5" width="7" height="4.5" rx="1" fill="#ffffff" opacity="0.9"/>
-          <!-- ハチマキ風アクセント -->
-          <!-- 右腕（前） -->
-          <g class="mascot-arm-r">
-            <path d="M25 23 L29.5 20.5" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
-          </g>
-          ${head}
-        </g>
+      <ellipse cx="0" cy="0" rx="13" ry="3" fill="rgba(15,23,42,0.26)"/>
+      <g class="mascot-body" transform="translate(0, ${(-lowest).toFixed(1)})">
+        ${armSvg(armFar, 0.65, 'mascot-arm-l')}
+        ${legSvg(legFar, 0.72, 'mascot-leg-l')}
+        <line x1="${hip.x.toFixed(1)}" y1="${hip.y.toFixed(1)}" x2="${sh.x.toFixed(1)}" y2="${sh.y.toFixed(1)}" stroke="${jersey}" stroke-width="8.5" stroke-linecap="round"/>
+        <rect x="${(mid.x - 2.6).toFixed(1)}" y="${(mid.y - 3.2).toFixed(1)}" width="5.2" height="6.4" rx="1" fill="#ffffff" opacity="0.92"/>
+        <circle cx="${head.x.toFixed(1)}" cy="${head.y.toFixed(1)}" r="5.2" fill="${SKIN}"/>
+        ${headgear}
+        ${legSvg(legNear, 1, 'mascot-leg-r')}
+        ${armSvg(armNear, 1, 'mascot-arm-r')}
+      </g>
+    `;
+  }
+
+  /**
+   * 地図ピン・バーチャート・カード用の走るランナーSVGを生成
+   */
+  function renderRunningMascotSvg(mascotId, color, sizePx, phase, pose) {
+    const size = sizePx || 38;
+    const jersey = color || '#2563eb';
+    const ph = typeof phase === 'number' ? phase : 0.75;
+    const ps = pose || 'run';
+    const figure = renderRunnerFigureGroup(mascotId, jersey, ph, ps === 'run' ? 0.28 : 0.08, ps);
+    return `
+      <svg class="mascot-svg runner-figure-svg" width="${size}" height="${Math.round(size * 1.15)}" viewBox="-20 -48 40 54" aria-hidden="true">
+        ${figure}
       </svg>
     `;
   }
 
   /**
-   * 高低差SVG内（<svg>内）に埋め込めるミニマスコット顔バッジ
+   * 簡易高低差SVG内（<svg>内）に埋め込めるランナーグループ
    */
-  function renderElevationMascotGroup(mascotId, color, cx, cy) {
+  function renderElevationMascotGroup(mascotId, color, cx, cy, phase, lean, pose) {
     const jersey = color || '#2563eb';
-    const head = buildHeadSvg(mascotId);
-    const tx = (cx - 12).toFixed(1);
-    const ty = (cy - 15).toFixed(1);
+    const figure = renderRunnerFigureGroup(mascotId, jersey, phase, lean, pose);
     return `
-      <g transform="translate(${tx}, ${ty}) scale(0.60)">
-        <circle cx="20" cy="16" r="14" fill="#ffffff" stroke="${jersey}" stroke-width="3.2"/>
-        <g transform="translate(0, 1.5)">${head}</g>
+      <g transform="translate(${Number(cx).toFixed(1)}, ${Number(cy).toFixed(1)}) scale(0.75)">
+        ${figure}
       </g>
     `;
   }
@@ -244,6 +211,7 @@
     MASCOT_CATALOG,
     getDefaultMascotId,
     resolveMascotId,
+    renderRunnerFigureGroup,
     renderRunningMascotSvg,
     renderElevationMascotGroup
   };

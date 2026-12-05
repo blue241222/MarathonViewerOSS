@@ -63,7 +63,11 @@
       rafId: null,
       lastFrameTs: null,
       prevRanks: {},
-      overtakeLogs: []
+      overtakeLogs: [],
+      animPhase: 0.75,
+      focusKm: null,
+      zoom: { mode: 'pack', span: 5 },
+      view: { ready: false, center: 8, span: 12, maxEle: 40 }
     },
     maps: {
       course: null,
@@ -418,6 +422,313 @@
     return pts[0].elevationM;
   }
 
+  // 滑らかな標高（コサイン補間）: コース進捗シミュレーターの丘・橋の表現用
+  function smoothElevationAtKm(ev, targetKm) {
+    const pts = ev.elevationSummary?.keyPoints || [];
+    if (pts.length === 0) return 0;
+    if (targetKm <= pts[0].km) return pts[0].elevationM;
+    if (targetKm >= pts[pts.length - 1].km) return pts[pts.length - 1].elevationM;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      if (targetKm >= a.km && targetKm <= b.km) {
+        const t = b.km - a.km > 0 ? (targetKm - a.km) / (b.km - a.km) : 0;
+        const s = (1 - Math.cos(Math.PI * t)) / 2;
+        return a.elevationM + (b.elevationM - a.elevationM) * s;
+      }
+    }
+    return pts[0].elevationM;
+  }
+
+  function slopeColor(pct) {
+    if (pct > 3) return '#ef4444';
+    if (pct > 1.2) return '#f97316';
+    if (pct < -1.2) return '#38bdf8';
+    return '#22c55e';
+  }
+
+  // ========================================================
+  // コース進捗シミュレーター（海峡シミュレーター型・関節可動ランナー）
+  // ========================================================
+  function renderTrackSimulator(targetEl, ev, ranked) {
+    if (!targetEl || !ev) return;
+
+    const total = ev.distanceKm || 42.195;
+    const W = Math.max(320, Math.min(1160, (targetEl.clientWidth || 920)));
+    const H = 400;
+    const padL = 48;
+    const padR = 18;
+    const trackW = W - padL - padR;
+    const groundY = H - 68;
+    const terrainTopY = 128;
+    const clamp = (val, lo, hi) => Math.max(lo, Math.min(hi, val));
+
+    if (state.replay.playing) {
+      state.replay.animPhase = performance.now() / 105;
+    }
+    const nowSec = performance.now() / 1000;
+
+    // ズーム範囲の決定
+    const dists = ranked.map((r) => clamp(r.km, 0, total));
+    const minD = dists.length ? Math.min(...dists) : 0;
+    const maxD = dists.length ? Math.max(...dists) : 0;
+    let tSpan;
+    let tCenter;
+    if (state.replay.zoom.mode === 'full') {
+      tSpan = total;
+      tCenter = total / 2;
+    } else if (state.replay.zoom.mode === 'event') {
+      tSpan = state.replay.zoom.span;
+      tCenter = state.replay.focusKm !== null ? state.replay.focusKm : (minD + maxD) / 2;
+    } else {
+      tSpan = Math.max(3, (maxD - minD) * 1.45 + 1.4);
+      tCenter = (minD + maxD) / 2;
+    }
+    tSpan = Math.min(total, tSpan);
+    tCenter = clamp(tCenter, tSpan / 2, total - tSpan / 2);
+
+    const v = state.replay.view;
+    const k = state.replay.playing && v.ready ? 0.14 : 1;
+    v.center = v.ready ? v.center + (tCenter - v.center) * k : tCenter;
+    v.span = v.ready ? v.span + (tSpan - v.span) * k : tSpan;
+    const vStart = clamp(v.center - v.span / 2, 0, total - v.span);
+    const vEnd = vStart + v.span;
+    const xOf = (km) => padL + ((km - vStart) / v.span) * trackW;
+
+    // 標高サンプル
+    const N = 180;
+    const samples = [];
+    let minWin = Infinity;
+    let maxWin = -Infinity;
+    for (let i = 0; i <= N; i++) {
+      const km = vStart + (i / N) * v.span;
+      const e = smoothElevationAtKm(ev, km);
+      samples.push({ km, e });
+      if (e < minWin) minWin = e;
+      if (e > maxWin) maxWin = e;
+    }
+    const baseEle = Math.max(0, Math.floor(Math.min(minWin, ev.elevationSummary?.minElevationM ?? 0) / 5) * 5);
+    const fullMaxEle = ev.elevationSummary?.maxElevationM ?? maxWin;
+    const targetSpanEle = state.replay.zoom.mode === 'full'
+      ? Math.max(16, (fullMaxEle - baseEle) * 1.18)
+      : Math.max(14, (maxWin - baseEle) * 1.25);
+    v.maxEle = v.ready ? v.maxEle + (targetSpanEle - v.maxEle) * k : targetSpanEle;
+    v.ready = true;
+    const eleY = (e) => groundY - (Math.max(0, e - baseEle) / v.maxEle) * (groundY - terrainTopY);
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;">`;
+    svg += `
+      <defs>
+        <linearGradient id="mvSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#e0f2fe"/>
+        </linearGradient>
+        <linearGradient id="mvHill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0f766e"/>
+        </linearGradient>
+        <linearGradient id="mvBase" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="${W}" height="${groundY}" fill="url(#mvSky)"/>
+      <rect x="0" y="${groundY}" width="${W}" height="${H - groundY}" fill="url(#mvBase)"/>
+      <circle cx="${W - 64}" cy="40" r="19" fill="#fde68a" opacity="0.95"/>
+      <circle cx="${W - 64}" cy="40" r="30" fill="#fde68a" opacity="0.28"/>`;
+
+    // 雲（ゆっくり流れる）
+    for (let i = 0; i < 3; i++) {
+      const cx = ((i * 320 + nowSec * 6) % (W + 240)) - 120;
+      const cy = 28 + i * 22;
+      svg += `<g opacity="0.8" fill="#ffffff"><ellipse cx="${cx.toFixed(1)}" cy="${cy}" rx="34" ry="8"/><ellipse cx="${(cx + 20).toFixed(1)}" cy="${cy - 6}" rx="22" ry="8"/></g>`;
+    }
+
+    // 遠景の山（パララックス）
+    const off = vStart * 36;
+    [
+      { base: 92, a1: 30, a2: 14, f1: 150, f2: 57, col: '#a5c8e4', op: 0.72 },
+      { base: 58, a1: 22, a2: 10, f1: 110, f2: 41, col: '#86b3d6', op: 0.84 }
+    ].forEach((m) => {
+      let d = `M 0 ${groundY}`;
+      for (let x = 0; x <= W; x += 20) {
+        const y = groundY - m.base - m.a1 * Math.sin((x + off) / m.f1) - m.a2 * Math.sin((x + off) / m.f2 + 1.3);
+        d += ` L ${x} ${y.toFixed(1)}`;
+      }
+      d += ` L ${W} ${groundY} Z`;
+      svg += `<path d="${d}" fill="${m.col}" opacity="${m.op}"/>`;
+    });
+
+    // 標高グリッド
+    const eStep = v.maxEle > 160 ? 50 : (v.maxEle > 70 ? 20 : (v.maxEle > 32 ? 10 : (v.maxEle > 16 ? 5 : 2)));
+    for (let e = baseEle + eStep; e < baseEle + v.maxEle; e += eStep) {
+      const y = eleY(e);
+      svg += `
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + trackW}" y2="${y.toFixed(1)}" stroke="rgba(15,23,42,0.16)" stroke-dasharray="4,4"/>
+        <text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#0f172a" font-size="10.5" font-weight="700">${Math.round(e)}m</text>`;
+    }
+
+    // 丘の塗り＋舗装路＋勾配色
+    let area = `M ${padL} ${groundY}`;
+    let ridge = '';
+    samples.forEach((s, i) => {
+      const x = padL + (i / N) * trackW;
+      const y = eleY(s.e);
+      area += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+      ridge += `${i === 0 ? 'M' : ' L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    });
+    area += ` L ${padL + trackW} ${groundY} Z`;
+    svg += `<path d="${area}" fill="url(#mvHill)"/>`;
+    svg += `<path d="${ridge}" fill="none" stroke="#0f172a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.86"/>`;
+
+    for (let i = 0; i < N; i++) {
+      const a = samples[i];
+      const b = samples[i + 1];
+      const pct = ((b.e - a.e) / Math.max(1, (b.km - a.km) * 1000)) * 100;
+      const x1 = padL + (i / N) * trackW;
+      const x2 = padL + ((i + 1) / N) * trackW;
+      svg += `<line x1="${x1.toFixed(1)}" y1="${eleY(a.e).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${eleY(b.e).toFixed(1)}" stroke="${slopeColor(pct)}" stroke-width="5"/>`;
+    }
+
+    // kmメモリ
+    const kmStep = v.span <= 3 ? 0.5 : (v.span <= 7 ? 1 : (v.span <= 14 ? 2 : 5));
+    for (let km = Math.ceil(vStart / kmStep) * kmStep; km <= vEnd + 1e-6; km += kmStep) {
+      const x = xOf(km);
+      const label = Number.isInteger(km) ? `${km}km` : `${km.toFixed(1)}km`;
+      svg += `
+        <line x1="${x.toFixed(1)}" y1="${(eleY(smoothElevationAtKm(ev, km)) + 5).toFixed(1)}" x2="${x.toFixed(1)}" y2="${groundY}" stroke="rgba(255,255,255,0.18)"/>
+        <line x1="${x.toFixed(1)}" y1="${groundY}" x2="${x.toFixed(1)}" y2="${groundY + 6}" stroke="#e0f2fe" stroke-width="1.5"/>
+        <text x="${x.toFixed(1)}" y="${groundY + 20}" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="700">${label}</text>`;
+    }
+
+    // 水面・ベースラインの波
+    let wave = `M ${padL} ${groundY + 5}`;
+    for (let x = padL; x <= padL + trackW; x += 10) {
+      wave += ` L ${x} ${(groundY + 5 + 2.2 * Math.sin((x + nowSec * 40) / 16)).toFixed(1)}`;
+    }
+    svg += `<path d="${wave}" fill="none" stroke="rgba(224,242,254,0.5)" stroke-width="1.4"/>`;
+
+    // 主要チェックポイント（Start / Half / Goal / 5km毎）
+    [
+      { km: 0, label: 'Start', edge: true },
+      { km: 5, label: '5k', edge: false },
+      { km: 10, label: '10k', edge: false },
+      { km: 15, label: '15k', edge: false },
+      { km: 20, label: '20k', edge: false },
+      { km: 21.0975, label: 'Half', edge: true },
+      { km: 25, label: '25k', edge: false },
+      { km: 30, label: '30k', edge: false },
+      { km: 35, label: '35k', edge: false },
+      { km: 40, label: '40k', edge: false },
+      { km: total, label: 'Goal', edge: true }
+    ].forEach((cp) => {
+      if (cp.km < vStart || cp.km > vEnd || cp.km > total) return;
+      const cx = xOf(cp.km);
+      const cy = eleY(smoothElevationAtKm(ev, cp.km));
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${cp.edge ? 6 : 4}" fill="${cp.edge ? '#ef4444' : '#ffffff'}" stroke="#0f172a" stroke-width="1.8"/>`;
+      if (cp.edge) {
+        svg += `<text x="${cx.toFixed(1)}" y="${groundY + 38}" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="800">${cp.label}</text>`;
+      }
+    });
+
+    // ランナーの分類（画面内 / 左外 / 右外）
+    const vis = [];
+    const leftOut = [];
+    const rightOut = [];
+    ranked.forEach((item, idx) => {
+      const d = clamp(item.km, 0, total);
+      const rank = idx + 1;
+      if (d < vStart - 0.001) leftOut.push({ item, rank, gap: vStart - d });
+      else if (d > vEnd + 0.001) rightOut.push({ item, rank, gap: d - vEnd });
+      else vis.push({ item, rank, d, idx });
+    });
+    vis.sort((a, b) => a.d - b.d);
+
+    const figs = [];
+    vis.forEach((o) => {
+      const x = xOf(o.d);
+      const y = eleY(smoothElevationAtKm(ev, o.d));
+      const d2 = Math.min(total, o.d + 0.05);
+      const x2 = xOf(d2);
+      const y2 = eleY(smoothElevationAtKm(ev, d2));
+      const ang = d2 > o.d ? clamp(Math.atan2(y2 - y, x2 - x), -0.55, 0.55) : 0;
+      const slopePct = d2 > o.d
+        ? ((smoothElevationAtKm(ev, d2) - smoothElevationAtKm(ev, o.d)) / ((d2 - o.d) * 1000)) * 100
+        : 0;
+      const lean = 0.28 + (-ang) * 0.45;
+      const pose = o.item.finished ? 'finish' : (state.replay.elapsedSec <= 0 ? 'stand' : 'run');
+      const ph = state.replay.animPhase + o.idx * 0.9;
+      const styleId = getRunnerMascotId(o.item.runner, o.idx);
+      figs.push({ ...o, x, y, slopePct });
+
+      if (Mascot && typeof Mascot.renderRunnerFigureGroup === 'function') {
+        svg += `<g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${(ang * 57.3).toFixed(1)}) scale(1.25)">${Mascot.renderRunnerFigureGroup(styleId, o.item.runner.color, ph, lean, pose)}</g>`;
+      }
+    });
+
+    // ラベル（重なり回避）
+    const placed = [];
+    const hit = (r) => placed.some((p) => !(r.x2 < p.x1 || r.x1 > p.x2 || r.y2 < p.y1 || r.y1 > p.y2));
+    let labels = '';
+    figs.forEach((f) => {
+      const name = getShortRunnerName(f.item.runner.name).slice(0, 6);
+      const mark = f.item.finished ? '🏁' : (f.slopePct > 1.5 ? '🔥' : (f.slopePct < -1.5 ? '💨' : ''));
+      const w = Math.max(72, name.length * 11 + 42 + (mark ? 15 : 0));
+      const lx = clamp(f.x, padL + w / 2, W - padR - w / 2);
+      const base = f.y - 72;
+      const tries = [];
+      for (let s = 0; s < 6; s++) tries.push(base - s * 26);
+      for (let s = 0; s < 6; s++) tries.push(8 + s * 26);
+      let ly = Math.max(8, base);
+      for (const cand of tries) {
+        if (cand < 6) continue;
+        const r = { x1: lx - w / 2 - 2, x2: lx + w / 2 + 2, y1: cand - 2, y2: cand + 24 };
+        if (!hit(r)) {
+          ly = cand;
+          break;
+        }
+      }
+      placed.push({ x1: lx - w / 2 - 2, x2: lx + w / 2 + 2, y1: ly - 2, y2: ly + 24 });
+      const col = f.item.runner.color;
+      labels += `
+        <line x1="${lx.toFixed(1)}" y1="${(ly + 22).toFixed(1)}" x2="${f.x.toFixed(1)}" y2="${(f.y - 52).toFixed(1)}" stroke="${col}" stroke-width="1.6" stroke-dasharray="3,3" opacity="0.9"/>
+        <g transform="translate(${(lx - w / 2).toFixed(1)}, ${ly.toFixed(1)})">
+          <rect width="${w}" height="22" rx="11" fill="#0f172a" stroke="${col}" stroke-width="1.8"/>
+          <circle cx="12" cy="11" r="8" fill="${col}"/>
+          <text x="12" y="14.5" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">${f.rank}</text>
+          <text x="25" y="15" fill="#ffffff" font-size="11.5" font-weight="800">${escapeHtml(name)}${mark ? ' ' + mark : ''}</text>
+        </g>`;
+    });
+    svg += labels;
+
+    // 画面外のランナー（左右端にチップ表示）
+    const chip = (list, side) => {
+      let out = '';
+      list.sort((a, b) => a.gap - b.gap).forEach((o, i) => {
+        const name = getShortRunnerName(o.item.runner.name).slice(0, 6);
+        const txt = side === 'L' ? `◀ ${name} -${o.gap.toFixed(1)}km` : `${name} +${o.gap.toFixed(1)}km ▶`;
+        const w = txt.length * 10 + 16;
+        const y = groundY - 30 - i * 24;
+        const x = side === 'L' ? padL + 6 : W - padR - 6 - w;
+        out += `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="20" rx="10" fill="#0f172a" opacity="0.88" stroke="${o.item.runner.color}" stroke-width="1.8"/>
+          <text x="${(x + w / 2).toFixed(1)}" y="${(y + 13.5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">${escapeHtml(txt)}</text>`;
+      });
+      return out;
+    };
+    svg += chip(leftOut, 'L') + chip(rightOut, 'R');
+
+    // フッターインジケーター
+    svg += `<text x="${W - padR}" y="${H - 10}" text-anchor="end" fill="#e0f2fe" font-size="10.5" font-weight="700">🔍 表示 ${vStart.toFixed(1)}〜${vEnd.toFixed(1)}km（幅 ${v.span.toFixed(1)}km）</text>`;
+    if (W >= 520) {
+      svg += `<text x="${padL}" y="${H - 10}" fill="#e0f2fe" font-size="10.5" font-weight="700">⛰️ ${escapeHtml(ev.name)}（基準標高 ${baseEle}m）</text>`;
+    }
+
+    if (ranked.length === 0) {
+      svg += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">比較するランナーを「ランナー＆DB手順」タブで選択してください</text>`;
+    }
+
+    svg += '</svg>';
+    targetEl.innerHTML = svg;
+  }
+
   function renderElevationSvg(targetEl, ev, withRunners) {
     const totalKm = ev.distanceKm || 42.195;
     const pts = ev.elevationSummary?.keyPoints || [
@@ -530,6 +841,7 @@
       if (t > 60 && state.replay.prevRanks[rId] && state.replay.prevRanks[rId] > rank && state.replay.playing) {
         const msg = `${Ouen.formatSecondsToTime(t)} (${item.km.toFixed(1)}km地点): ${item.runner.name} が ${rank}位へ浮上！`;
         if (state.replay.overtakeLogs[0] !== msg) {
+          state.replay.focusKm = item.km;
           state.replay.overtakeLogs.unshift(msg);
           if (state.replay.overtakeLogs.length > 30) state.replay.overtakeLogs.pop();
         }
@@ -593,8 +905,8 @@
       }
     }
 
-    // 高低差SVG
-    renderElevationSvg(dom.replayElevSvg, ev, true);
+    // コース進捗シミュレーターSVG（高低差＆勾配＆関節可動ランナー）
+    renderTrackSimulator(dom.replayElevSvg, ev, ranked);
 
     // 追い抜きログ描画
     if (state.replay.overtakeLogs.length === 0) {
@@ -629,6 +941,8 @@
         const pBehind = Geo.interpolateLatLngAtKm(routePts, Math.max(0, item.km - 0.05));
         const isFacingLeft = pAhead && pBehind && (pAhead[1] - pBehind[1]) < -0.00001;
         const isRunning = state.replay.playing && !item.finished;
+        const pose = item.finished ? 'finish' : (t <= 0 ? 'stand' : 'run');
+        const runnerPhase = state.replay.animPhase + idx * 0.9;
         const tooltipText = `${idx + 1}位 ${item.runner.name} (${item.km.toFixed(1)}km)`;
 
         let entry = state.maps.replayRunnerMarkers[rId];
@@ -638,7 +952,7 @@
           }
           const shortName = escapeHtml(getShortRunnerName(item.runner.name));
           const spriteHtml = Mascot
-            ? Mascot.renderRunningMascotSvg(mascotId, item.runner.color, 34)
+            ? Mascot.renderRunningMascotSvg(mascotId, item.runner.color, 38, runnerPhase, pose)
             : `<div style="background:${item.runner.color};color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid #fff;">${escapeHtml((item.runner.name || '?').slice(0, 1))}</div>`;
           const icon = L.divIcon({
             className: 'runner-map-pin',
@@ -648,13 +962,13 @@
                 <div class="mascot-name-pill">${shortName}</div>
               </div>
             `,
-            iconSize: [56, 52],
-            iconAnchor: [28, 38]
+            iconSize: [58, 56],
+            iconAnchor: [29, 42]
           });
           const marker = L.marker(pos, { icon, zIndexOffset: 500 - idx })
-            .bindTooltip(tooltipText, { direction: 'top', offset: [0, -28] })
+            .bindTooltip(tooltipText, { direction: 'top', offset: [0, -30] })
             .addTo(state.maps.replayRunnersLayer);
-          entry = { marker, mascotId, color: item.runner.color, name: item.runner.name };
+          entry = { marker, mascotId, color: item.runner.color, name: item.runner.name, lastPose: pose };
           state.maps.replayRunnerMarkers[rId] = entry;
         } else {
           entry.marker.setLatLng(pos);
@@ -666,9 +980,15 @@
         if (el) {
           const wrap = el.querySelector('.mascot-pin-wrap');
           if (wrap) {
-            wrap.classList.toggle('mascot-running', isRunning);
             wrap.classList.toggle('mascot-finished', item.finished);
             wrap.classList.toggle('mascot-flip', Boolean(isFacingLeft));
+            if (Mascot && (isRunning || entry.lastPose !== pose)) {
+              const spriteEl = wrap.querySelector('.mascot-sprite');
+              if (spriteEl) {
+                spriteEl.innerHTML = Mascot.renderRunningMascotSvg(mascotId, item.runner.color, 38, runnerPhase, pose);
+              }
+              entry.lastPose = pose;
+            }
           }
         }
       });
@@ -723,6 +1043,8 @@
     state.replay.elapsedSec = 0;
     state.replay.prevRanks = {};
     state.replay.overtakeLogs = [];
+    state.replay.focusKm = null;
+    state.replay.view.ready = false;
     updateReplayView();
   }
 
@@ -1109,6 +1431,8 @@
     state.replay.elapsedSec = 0;
     state.replay.overtakeLogs = [];
     state.replay.prevRanks = {};
+    state.replay.focusKm = null;
+    state.replay.view.ready = false;
     state.replay.maxSec = calcMaxReplayTime(ev);
 
     dom.replaySlider.max = String(state.replay.maxSec);
@@ -1250,6 +1574,33 @@
       btn.addEventListener('click', () => {
         state.replay.speed = Number(btn.dataset.speed);
         document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // コース進捗シミュレーター ズーム操作
+    const syncTrackZoomButtons = () => {
+      document.querySelectorAll('[data-zoom-mode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.zoomMode === state.replay.zoom.mode);
+      });
+      document.querySelectorAll('[data-zoom-span]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.zoomSpan) === state.replay.zoom.span && state.replay.zoom.mode === 'event');
+      });
+    };
+    document.querySelectorAll('[data-zoom-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.replay.zoom.mode = btn.dataset.zoomMode;
+        state.replay.view.ready = false;
+        syncTrackZoomButtons();
+        updateReplayView();
+      });
+    });
+    document.querySelectorAll('[data-zoom-span]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.replay.zoom.span = Number(btn.dataset.zoomSpan);
+        state.replay.zoom.mode = 'event';
+        state.replay.view.ready = false;
+        syncTrackZoomButtons();
+        updateReplayView();
       });
     });
 

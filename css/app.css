@@ -732,6 +732,67 @@ body {
   background: var(--surface);
 }
 
+/* コース進捗シミュレーター ズームバー */
+.track-zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.track-zoom-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.track-zoom-btn {
+  appearance: none;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.track-zoom-btn:last-child {
+  border-right: none;
+}
+
+.track-zoom-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.track-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.track-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 6px;
+  border-radius: 3px;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+.track-sim-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
 /* マスコットキャラクター走行アニメーション */
 .mascot-pin-wrap {
   display: flex;
@@ -772,22 +833,22 @@ body {
 }
 
 .mascot-running .mascot-leg-l {
-  transform-origin: 17.5px 30px;
+  transform-origin: 0px -19px;
   animation: mascotLegSwingA 0.30s infinite ease-in-out;
 }
 
 .mascot-running .mascot-leg-r {
-  transform-origin: 22.5px 30px;
+  transform-origin: 0px -19px;
   animation: mascotLegSwingB 0.30s infinite ease-in-out;
 }
 
 .mascot-running .mascot-arm-l {
-  transform-origin: 15px 23px;
+  transform-origin: 3.5px -31.5px;
   animation: mascotLegSwingB 0.30s infinite ease-in-out;
 }
 
 .mascot-running .mascot-arm-r {
-  transform-origin: 25px 23px;
+  transform-origin: 3.5px -31.5px;
   animation: mascotLegSwingA 0.30s infinite ease-in-out;
 }
 

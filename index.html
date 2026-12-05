@@ -124,9 +124,27 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">⛰️ 高低差上の位置</h2>
+          <h2 class="card-title">🏃 コース進捗シミュレーター（高低差＆勾配）</h2>
+          <div class="track-zoom-bar" aria-label="シミュレーターズーム操作">
+            <div class="track-zoom-group" id="track-zoom-mode-group">
+              <button type="button" class="track-zoom-btn" data-zoom-mode="full">全コース</button>
+              <button type="button" class="track-zoom-btn active" data-zoom-mode="pack">集団に寄る</button>
+              <button type="button" class="track-zoom-btn" data-zoom-mode="event">追い抜き場面</button>
+            </div>
+            <div class="track-zoom-group" id="track-zoom-span-group">
+              <button type="button" class="track-zoom-btn" data-zoom-span="2">2km</button>
+              <button type="button" class="track-zoom-btn" data-zoom-span="5">5km</button>
+              <button type="button" class="track-zoom-btn" data-zoom-span="10">10km</button>
+            </div>
+            <span class="track-legend">
+              <span><i style="background:#22c55e"></i>平坦</span>
+              <span><i style="background:#f97316"></i>登り</span>
+              <span><i style="background:#ef4444"></i>激坂</span>
+              <span><i style="background:#38bdf8"></i>下り</span>
+            </span>
+          </div>
         </div>
-        <div id="replay-elev-svg" class="elev-svg-wrap"></div>
+        <div id="replay-elev-svg" class="elev-svg-wrap track-sim-wrap"></div>
       </div>
 
       <div class="card">
@@ -246,7 +264,7 @@ Finish 03:51:40"></textarea>
           <input type="text" id="edit-runner-note" placeholder="目標ペースなど">
         </div>
         <div class="form-field">
-          <label for="edit-runner-mascot">マスコットキャラ</label>
+          <label for="edit-runner-mascot">ランナーキャラ</label>
           <select id="edit-runner-mascot"></select>
         </div>
       </div>
