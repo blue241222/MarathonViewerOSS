@@ -38,13 +38,44 @@
         ouenNaviSupported: Boolean(ev.ouenNaviSupported)
       }));
 
+  function getLocalTodayStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function sortEventsByNearestDate(events) {
+    const today = getLocalTodayStr();
+    return events.slice().sort((a, b) => {
+      const da = a.date || '';
+      const db = b.date || '';
+      const aUpcoming = da >= today;
+      const bUpcoming = db >= today;
+      if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+      if (aUpcoming) {
+        if (da !== db) return da < db ? -1 : 1;
+        const ta = a.startTime || '';
+        const tb = b.startTime || '';
+        if (ta !== tb) return ta < tb ? -1 : 1;
+      } else {
+        if (da !== db) return da > db ? -1 : 1;
+        const ta = a.startTime || '';
+        const tb = b.startTime || '';
+        if (ta !== tb) return ta > tb ? -1 : 1;
+      }
+      return (a.id || '').localeCompare(b.id || '');
+    });
+  }
+
   const initialCache = {};
   initialBundle.forEach((ev) => {
     initialCache[ev.id] = ev;
   });
 
   const state = {
-    eventIndex: initialIndex,
+    eventIndex: sortEventsByNearestDate(initialIndex),
     eventCache: initialCache,
     filters: {
       prefecture: '',
@@ -1358,6 +1389,7 @@
     const idx = state.eventIndex.findIndex((item) => item.id === ev.id);
     if (idx >= 0) state.eventIndex[idx] = meta;
     else state.eventIndex.push(meta);
+    state.eventIndex = sortEventsByNearestDate(state.eventIndex);
     renderPrefectureFilter();
   }
 
