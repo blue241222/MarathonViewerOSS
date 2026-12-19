@@ -1,7 +1,19 @@
 ﻿id,name,englishName,date,prefecture,city,distanceKm,startTime,timeLimitMinutes,finishDeadline,ouenNaviSupported,officialUrl
+aotai-2026,第40回青島太平洋マラソン2026,40th Aoshima Taiheiyo Marathon 2026,2026-12-13,宮崎県,宮崎市,42.195,09:00,380,15:20,TRUE,https://www.aotai.gr.jp/
+betsudai-2027,第75回別府大分毎日マラソン大会,75th Beppu-Oita Mainichi Marathon 2027,2027-02-07,大分県,大分市・別府市,42.195,12:05,210,15:35,TRUE,https://www.betsudai.com/
+ehime-2027,第64回愛媛マラソン,64th Ehime Marathon 2027,2027-02-07,愛媛県,松山市,42.195,10:00,360,16:00,TRUE,https://ehimemarathon.jp/
 hofu-2026,防府読売マラソン2026,Hofu Yomiuri Marathon 2026,2026-12-06,山口県,防府市,42.195,10:40,240,14:40,TRUE,https://hofu-yomiuri.jp/
 ibusuki-2027,第44回いぶすき菜の花マラソン,44th Ibusuki Nanohana Marathon 2027,2027-01-10,鹿児島県,指宿市,42.195,09:00,480,17:00,TRUE,https://ibusuki-nanohana.com/
+ishigaki-2027,第24回石垣島マラソン,24th Ishigaki Island Marathon 2027,2027-01-17,沖縄県,石垣市,42.195,09:00,420,16:00,TRUE,https://www.ishigakijima-marathon.jp/
 kaikyo-2026,下関海響マラソン2026,Shimonoseki Kaikyo Marathon 2026,2026-11-01,山口県,下関市,42.195,08:30,360,14:30,TRUE,https://kaikyomarathon.jp/
+katsuta-2027,第74回勝田全国マラソン,74th Katsuta National Marathon 2027,2027-01-31,茨城県,ひたちなか市・東海村,42.195,10:30,360,16:30,TRUE,https://katsutamarathon.jp/
+kitakyushu-2027,北九州マラソン2027,Kitakyushu Marathon 2027,2027-02-21,福岡県,北九州市,42.195,09:00,360,15:00,TRUE,https://kitakyushu-marathon.jp/
+matsue-2026,国宝松江城マラソン2026,Matsue Castle Marathon 2026,2026-12-06,島根県,松江市,42.195,08:30,360,14:30,TRUE,https://www.matsuejo-marathon.jp/
 matsusaka-2026,みえ松阪マラソン2026,Mie Matsusaka Marathon 2026,2026-12-20,三重県,松阪市,42.195,09:00,420,16:00,TRUE,https://mie-matsusaka-marathon.jp/
+mtfuji-2026,第15回 富士山マラソン,15th Mt. Fuji International Marathon 2026,2026-12-13,山梨県,富士河口湖町,42.195,09:00,360,15:00,TRUE,https://mtfujimarathon.com/
 nara-2026,奈良マラソン2026,Nara Marathon 2026,2026-12-13,奈良県,奈良市・天理市,42.195,09:00,360,15:00,TRUE,https://www.nara-marathon.jp/
+nishio-2027,第5回にしおマラソン,5th Nishio Marathon 2027,2027-01-17,愛知県,西尾市,42.195,09:00,390,15:30,TRUE,https://nishio-marathon.jp/
+okinawa-2027,第31回2027おきなわマラソン,31st Okinawa Marathon 2027,2027-02-21,沖縄県,沖縄市・うるま市・嘉手納町・北谷町・北中城村,42.195,09:00,375,15:15,TRUE,https://okinawa-marathon.com/
+saitama-2027,さいたまマラソン2027,Saitama Marathon 2027,2027-02-14,埼玉県,さいたま市・越谷市,42.195,09:00,360,15:00,TRUE,https://saitama-marathon.jp/
 shonan-2026,湘南国際マラソン2026,21st Shonan International Marathon 2026,2026-12-06,神奈川県,大磯町・平塚市・茅ヶ崎市・藤沢市・二宮町,42.195,09:00,390,15:30,FALSE,https://www.shonan-kokusai.jp/
+tateyama-2027,福原有信杯 第47回館山若潮マラソン,47th Tateyama Wakashio Marathon 2027,2027-01-31,千葉県,館山市,42.195,10:00,360,16:00,TRUE,https://tateyama-wakasio.jp/
