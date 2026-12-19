@@ -1,0 +1,3819 @@
+{
+  "id": "itabashi-2027",
+  "name": "2027板橋Cityマラソン",
+  "englishName": "2027 Itabashi City Marathon",
+  "date": "2027-03-21",
+  "prefecture": "東京都",
+  "city": "板橋区・北区・足立区・葛飾区・江戸川区",
+  "distanceKm": 42.195,
+  "startTime": "09:00",
+  "timeLimitMinutes": 420,
+  "finishDeadline": "16:00",
+  "ouenNaviSupported": true,
+  "sources": {
+    "officialUrl": "https://i-c-m.jp/",
+    "guidelinesUrl": "https://i-c-m.jp/guideline/",
+    "courseMapPdfUrl": "https://i-c-m.jp/2027/wp-content/uploads/2026/09/pamphlet2027.pdf",
+    "gpxNote": "荒川右岸河川敷往復コース（戸田橋上流特設会場〜荒川大橋折返し）に基づき作成。給水・給食・救護所は公式2026参加案内PDF準拠。"
+  },
+  "mapConfig": {
+    "center": [
+      35.7413,
+      139.7706
+    ],
+    "zoom": 12,
+    "bounds": {
+      "minLat": 35.6753,
+      "maxLat": 35.8073,
+      "minLng": 139.663,
+      "maxLng": 139.8783
+    }
+  },
+  "checkpoints": [
+    {
+      "id": "start",
+      "distanceKm": 0.0,
+      "label": "スタート",
+      "location": "板橋区荒川河川敷内特設会場（戸田橋上流）",
+      "address": "東京都板橋区舟渡付近"
+    },
+    {
+      "id": "cp5k",
+      "distanceKm": 5.0,
+      "label": "5km",
+      "location": "岩淵水門・新荒川大橋下流",
+      "address": "東京都北区志茂5丁目付近"
+    },
+    {
+      "id": "cp10k",
+      "distanceKm": 10.0,
+      "label": "10km",
+      "location": "扇大橋下流（足立桜づつみ）",
+      "address": "東京都足立区関原付近"
+    },
+    {
+      "id": "cp15k",
+      "distanceKm": 15.0,
+      "label": "15km",
+      "location": "堀切橋・四ツ木橋間",
+      "address": "東京都葛飾区堀切付近"
+    },
+    {
+      "id": "cp20k",
+      "distanceKm": 20.0,
+      "label": "20km",
+      "location": "新小松川橋下流",
+      "address": "東京都江戸川区小松川2丁目付近"
+    },
+    {
+      "id": "half",
+      "distanceKm": 21.0975,
+      "label": "中間点",
+      "location": "荒川大橋付近（折返し地点）",
+      "address": "東京都江戸川区東小松川付近"
+    },
+    {
+      "id": "cp25k",
+      "distanceKm": 25.0,
+      "label": "25km",
+      "location": "木根川橋上流（復路）",
+      "address": "東京都葛飾区東四つ木付近"
+    },
+    {
+      "id": "cp30k",
+      "distanceKm": 30.0,
+      "label": "30km",
+      "location": "千住新橋・第11給水付近（復路）",
+      "address": "東京都足立区千住大川町付近"
+    },
+    {
+      "id": "cp35k",
+      "distanceKm": 35.0,
+      "label": "35km",
+      "location": "鹿浜橋・新荒川大橋上流（復路）",
+      "address": "東京都北区岩淵町付近"
+    },
+    {
+      "id": "cp40k",
+      "distanceKm": 40.0,
+      "label": "40km",
+      "location": "浮間舟渡・戸田橋下流（復路）",
+      "address": "東京都板橋区舟渡付近"
+    },
+    {
+      "id": "finish",
+      "distanceKm": 42.195,
+      "label": "フィニッシュ",
+      "location": "板橋区荒川河川敷内特設会場（戸田橋上流）",
+      "address": "東京都板橋区舟渡付近"
+    }
+  ],
+  "gates": [
+    {
+      "gateNo": 1,
+      "name": "第1関門（中間点）",
+      "distanceKm": 21.0975,
+      "intervalKm": 21.098,
+      "location": "荒川大橋折返し付近",
+      "closingTime": "12:30",
+      "lat": 35.6881,
+      "lng": 139.8575
+    },
+    {
+      "gateNo": 2,
+      "name": "第2関門",
+      "distanceKm": 38.6,
+      "intervalKm": 17.503,
+      "location": "戸田橋〜浮間間（北救護所付近）",
+      "closingTime": "15:30",
+      "lat": 35.78883,
+      "lng": 139.7231
+    },
+    {
+      "gateNo": 3,
+      "name": "フィニッシュ関門",
+      "distanceKm": 42.195,
+      "intervalKm": 3.595,
+      "location": "板橋区荒川河川敷内特設会場",
+      "closingTime": "16:00",
+      "lat": 35.79302,
+      "lng": 139.6838
+    }
+  ],
+  "aidStations": [
+    {
+      "id": "aid_1",
+      "stationNo": 1,
+      "name": "第1給水所",
+      "distanceKm": 4.2,
+      "intervalKm": 4.2,
+      "items": [
+        "水",
+        "塩分タブレット"
+      ],
+      "isSpecial": false,
+      "lat": 35.78629,
+      "lng": 139.72913
+    },
+    {
+      "id": "aid_2",
+      "stationNo": 2,
+      "name": "第2給水所",
+      "distanceKm": 6.7,
+      "intervalKm": 2.5,
+      "items": [
+        "水",
+        "ポカリスエット",
+        "塩分タブレット"
+      ],
+      "isSpecial": false,
+      "lat": 35.77409,
+      "lng": 139.75304
+    },
+    {
+      "id": "aid_3",
+      "stationNo": 3,
+      "name": "第3給水所",
+      "distanceKm": 9.2,
+      "intervalKm": 2.5,
+      "items": [
+        "水",
+        "チョコレート",
+        "塩分タブレット"
+      ],
+      "isSpecial": true,
+      "lat": 35.76303,
+      "lng": 139.77615
+    },
+    {
+      "id": "aid_4",
+      "stationNo": 4,
+      "name": "第4給水所",
+      "distanceKm": 12.4,
+      "intervalKm": 3.2,
+      "items": [
+        "水",
+        "ポカリスエット",
+        "ドーナツ"
+      ],
+      "isSpecial": true,
+      "lat": 35.75212,
+      "lng": 139.80866
+    },
+    {
+      "id": "aid_5",
+      "stationNo": 5,
+      "name": "第5給水所",
+      "distanceKm": 14.0,
+      "intervalKm": 1.6,
+      "items": [
+        "水",
+        "麦茶",
+        "乾燥梅肉"
+      ],
+      "isSpecial": true,
+      "lat": 35.74429,
+      "lng": 139.82386
+    },
+    {
+      "id": "aid_6",
+      "stationNo": 6,
+      "name": "第6給水所",
+      "distanceKm": 16.8,
+      "intervalKm": 2.8,
+      "items": [
+        "水",
+        "ポカリスエット",
+        "ドーナツ"
+      ],
+      "isSpecial": true,
+      "lat": 35.72293,
+      "lng": 139.83912
+    },
+    {
+      "id": "aid_7",
+      "stationNo": 7,
+      "name": "第7給水所",
+      "distanceKm": 19.9,
+      "intervalKm": 3.1,
+      "items": [
+        "水",
+        "麦茶",
+        "チョコレート",
+        "塩分タブレット"
+      ],
+      "isSpecial": true,
+      "lat": 35.69785,
+      "lng": 139.85128
+    },
+    {
+      "id": "aid_8",
+      "stationNo": 8,
+      "name": "第8給水所",
+      "distanceKm": 23.4,
+      "intervalKm": 3.5,
+      "items": [
+        "水",
+        "ポカリスエット",
+        "乾燥梅肉"
+      ],
+      "isSpecial": true,
+      "lat": 35.70651,
+      "lng": 139.84498
+    },
+    {
+      "id": "aid_9",
+      "stationNo": 9,
+      "name": "第9給水所",
+      "distanceKm": 25.4,
+      "intervalKm": 2.0,
+      "items": [
+        "水",
+        "コーラ",
+        "チョコレート",
+        "バナナ"
+      ],
+      "isSpecial": true,
+      "lat": 35.72289,
+      "lng": 139.83913
+    },
+    {
+      "id": "aid_10",
+      "stationNo": 10,
+      "name": "第10給水所",
+      "distanceKm": 27.7,
+      "intervalKm": 2.3,
+      "items": [
+        "水",
+        "ポカリスエット",
+        "塩分タブレット"
+      ],
+      "isSpecial": false,
+      "lat": 35.74026,
+      "lng": 139.82661
+    },
+    {
+      "id": "aid_11",
+      "stationNo": 11,
+      "name": "第11給水所（サンワだけに30km給水所）",
+      "distanceKm": 29.8,
+      "intervalKm": 2.1,
+      "items": [
+        "水",
+        "麦茶",
+        "おにぎり"
+      ],
+      "isSpecial": true,
+      "lat": 35.75206,
+      "lng": 139.80861
+    },
+    {
+      "id": "aid_12",
+      "stationNo": 12,
+      "name": "第12給水所",
+      "distanceKm": 33.0,
+      "intervalKm": 3.2,
+      "items": [
+        "水",
+        "ポカリスエット",
+        "ドーナツ",
+        "乾燥梅肉"
+      ],
+      "isSpecial": true,
+      "lat": 35.76295,
+      "lng": 139.77609
+    },
+    {
+      "id": "aid_13",
+      "stationNo": 13,
+      "name": "第13給水所",
+      "distanceKm": 35.7,
+      "intervalKm": 2.7,
+      "items": [
+        "水",
+        "コーラ",
+        "チョコレート",
+        "バナナ"
+      ],
+      "isSpecial": true,
+      "lat": 35.77511,
+      "lng": 139.75115
+    },
+    {
+      "id": "aid_14",
+      "stationNo": 14,
+      "name": "第14給水所",
+      "distanceKm": 38.1,
+      "intervalKm": 2.4,
+      "items": [
+        "水",
+        "ポカリスエット",
+        "ドーナツ",
+        "乾燥梅肉"
+      ],
+      "isSpecial": true,
+      "lat": 35.78667,
+      "lng": 139.72809
+    },
+    {
+      "id": "aid_15",
+      "stationNo": 15,
+      "name": "第15給水所",
+      "distanceKm": 40.1,
+      "intervalKm": 2.0,
+      "items": [
+        "水",
+        "コーラ",
+        "塩分タブレット"
+      ],
+      "isSpecial": true,
+      "lat": 35.79285,
+      "lng": 139.7069
+    },
+    {
+      "id": "aid_finish",
+      "stationNo": null,
+      "name": "フィニッシュ（メイン会場）",
+      "distanceKm": 42.195,
+      "intervalKm": 2.095,
+      "items": [
+        "水",
+        "ボディメンテドリンク",
+        "ホットドリンク",
+        "シャーベット"
+      ],
+      "isSpecial": true,
+      "lat": 35.79302,
+      "lng": 139.6838
+    }
+  ],
+  "medicalPosts": [
+    {
+      "postNo": 0,
+      "name": "スタート・ゴール救護所（メイン会場内）",
+      "distanceKm": 0.0,
+      "location": "荒川河川敷内特設会場",
+      "lat": 35.7931,
+      "lng": 139.6838
+    },
+    {
+      "postNo": 1,
+      "name": "戸田橋下救護所（往路）",
+      "distanceKm": 0.2,
+      "location": "0.2km / 復路42.0km地点",
+      "lat": 35.7927,
+      "lng": 139.68601
+    },
+    {
+      "postNo": 2,
+      "name": "医師待機所（往路）",
+      "distanceKm": 1.4,
+      "location": "1.4km / 復路40.8km地点",
+      "lat": 35.79429,
+      "lng": 139.69922
+    },
+    {
+      "postNo": 3,
+      "name": "北救護所（往路）",
+      "distanceKm": 3.6,
+      "location": "3.6km / 復路38.6km地点",
+      "lat": 35.78889,
+      "lng": 139.72316
+    },
+    {
+      "postNo": 4,
+      "name": "足立救護所（往路）",
+      "distanceKm": 8.8,
+      "location": "8.8km / 復路33.4km地点",
+      "lat": 35.76346,
+      "lng": 139.77166
+    },
+    {
+      "postNo": 5,
+      "name": "西新井救護所（往路）",
+      "distanceKm": 11.9,
+      "location": "11.9km / 復路30.3km地点",
+      "lat": 35.75443,
+      "lng": 139.8038
+    },
+    {
+      "postNo": 6,
+      "name": "堀切救護所（往路）",
+      "distanceKm": 14.9,
+      "location": "14.9km / 復路27.3km地点",
+      "lat": 35.7371,
+      "lng": 139.82887
+    },
+    {
+      "postNo": 7,
+      "name": "墨田救護所（往路）",
+      "distanceKm": 15.5,
+      "location": "15.5km / 復路26.7km地点",
+      "lat": 35.73259,
+      "lng": 139.83274
+    },
+    {
+      "postNo": 8,
+      "name": "江戸川救護所（往路）",
+      "distanceKm": 19.2,
+      "location": "19.2km / 復路23.0km地点",
+      "lat": 35.70341,
+      "lng": 139.84734
+    },
+    {
+      "postNo": 9,
+      "name": "江戸川救護所（復路）",
+      "distanceKm": 23.0,
+      "location": "23.0km地点",
+      "lat": 35.70337,
+      "lng": 139.84731
+    },
+    {
+      "postNo": 10,
+      "name": "墨田救護所（復路）",
+      "distanceKm": 26.7,
+      "location": "26.7km地点",
+      "lat": 35.73254,
+      "lng": 139.8327
+    },
+    {
+      "postNo": 11,
+      "name": "堀切救護所（復路）",
+      "distanceKm": 27.3,
+      "location": "27.3km地点",
+      "lat": 35.73706,
+      "lng": 139.82884
+    },
+    {
+      "postNo": 12,
+      "name": "西新井救護所（復路）",
+      "distanceKm": 30.3,
+      "location": "30.3km地点",
+      "lat": 35.75437,
+      "lng": 139.80375
+    },
+    {
+      "postNo": 13,
+      "name": "足立救護所（復路）",
+      "distanceKm": 33.4,
+      "location": "33.4km地点",
+      "lat": 35.76338,
+      "lng": 139.7716
+    },
+    {
+      "postNo": 14,
+      "name": "北救護所（復路）",
+      "distanceKm": 38.6,
+      "location": "38.6km地点",
+      "lat": 35.78883,
+      "lng": 139.7231
+    },
+    {
+      "postNo": 15,
+      "name": "医師待機所（復路）",
+      "distanceKm": 40.8,
+      "location": "40.8km地点",
+      "lat": 35.79422,
+      "lng": 139.69916
+    },
+    {
+      "postNo": 16,
+      "name": "戸田橋下救護所（復路）",
+      "distanceKm": 42.0,
+      "location": "42.0km地点",
+      "lat": 35.79263,
+      "lng": 139.68595
+    }
+  ],
+  "elevationSummary": {
+    "minElevationM": -2,
+    "maxElevationM": 9,
+    "elevationDiffM": 11,
+    "totalAscentM": 44,
+    "totalDescentM": 44,
+    "notes": "国土地理院 標高タイル（dem5a_png / dem_png, 約150m間隔 283点）より自動算出。累積上昇 +44m / 累積下降 -44m。",
+    "keyPoints": [
+      {
+        "km": 0.0,
+        "elevationM": 2.1,
+        "label": "スタート"
+      },
+      {
+        "km": 0.15,
+        "elevationM": 2.1,
+        "label": "0.1km"
+      },
+      {
+        "km": 0.3,
+        "elevationM": 2.1,
+        "label": "0.3km"
+      },
+      {
+        "km": 0.45,
+        "elevationM": 1.9,
+        "label": "0.5km"
+      },
+      {
+        "km": 0.6,
+        "elevationM": 1.7,
+        "label": "0.6km"
+      },
+      {
+        "km": 0.75,
+        "elevationM": 1.8,
+        "label": "0.8km"
+      },
+      {
+        "km": 0.9,
+        "elevationM": 2.1,
+        "label": "0.9km"
+      },
+      {
+        "km": 1.05,
+        "elevationM": 2.3,
+        "label": "1.1km"
+      },
+      {
+        "km": 1.2,
+        "elevationM": 2.3,
+        "label": "1.2km"
+      },
+      {
+        "km": 1.35,
+        "elevationM": 2.3,
+        "label": "1.4km"
+      },
+      {
+        "km": 1.5,
+        "elevationM": 2.3,
+        "label": "1.5km"
+      },
+      {
+        "km": 1.65,
+        "elevationM": 2.4,
+        "label": "1.6km"
+      },
+      {
+        "km": 1.8,
+        "elevationM": 2.9,
+        "label": "1.8km"
+      },
+      {
+        "km": 1.95,
+        "elevationM": 3.5,
+        "label": "1.9km"
+      },
+      {
+        "km": 2.1,
+        "elevationM": 3.8,
+        "label": "2.1km"
+      },
+      {
+        "km": 2.25,
+        "elevationM": 3.8,
+        "label": "2.2km"
+      },
+      {
+        "km": 2.4,
+        "elevationM": 3.7,
+        "label": "2.4km"
+      },
+      {
+        "km": 2.55,
+        "elevationM": 3.6,
+        "label": "2.5km"
+      },
+      {
+        "km": 2.7,
+        "elevationM": 3.3,
+        "label": "2.7km"
+      },
+      {
+        "km": 2.85,
+        "elevationM": 2.9,
+        "label": "2.9km"
+      },
+      {
+        "km": 3.0,
+        "elevationM": 2.7,
+        "label": "3.0km"
+      },
+      {
+        "km": 3.15,
+        "elevationM": 2.7,
+        "label": "3.1km"
+      },
+      {
+        "km": 3.3,
+        "elevationM": 2.7,
+        "label": "3.3km"
+      },
+      {
+        "km": 3.45,
+        "elevationM": 2.7,
+        "label": "3.5km"
+      },
+      {
+        "km": 3.6,
+        "elevationM": 2.7,
+        "label": "3.6km"
+      },
+      {
+        "km": 3.75,
+        "elevationM": 2.8,
+        "label": "3.8km"
+      },
+      {
+        "km": 3.9,
+        "elevationM": 3.1,
+        "label": "3.9km"
+      },
+      {
+        "km": 4.05,
+        "elevationM": 3.9,
+        "label": "4.0km"
+      },
+      {
+        "km": 4.2,
+        "elevationM": 5.1,
+        "label": "4.2km"
+      },
+      {
+        "km": 4.35,
+        "elevationM": 5.7,
+        "label": "4.3km"
+      },
+      {
+        "km": 4.5,
+        "elevationM": 4.9,
+        "label": "4.5km"
+      },
+      {
+        "km": 4.65,
+        "elevationM": 3.3,
+        "label": "4.7km"
+      },
+      {
+        "km": 4.8,
+        "elevationM": 2.4,
+        "label": "4.8km"
+      },
+      {
+        "km": 4.95,
+        "elevationM": 2.4,
+        "label": "5.0km"
+      },
+      {
+        "km": 5.1,
+        "elevationM": 2.5,
+        "label": "5.1km"
+      },
+      {
+        "km": 5.25,
+        "elevationM": 2.5,
+        "label": "5.2km"
+      },
+      {
+        "km": 5.4,
+        "elevationM": 2.3,
+        "label": "5.4km"
+      },
+      {
+        "km": 5.55,
+        "elevationM": 2.3,
+        "label": "5.5km"
+      },
+      {
+        "km": 5.7,
+        "elevationM": 2.4,
+        "label": "5.7km"
+      },
+      {
+        "km": 5.85,
+        "elevationM": 3.8,
+        "label": "5.8km"
+      },
+      {
+        "km": 6.0,
+        "elevationM": 6.1,
+        "label": "6.0km"
+      },
+      {
+        "km": 6.15,
+        "elevationM": 6.4,
+        "label": "6.2km"
+      },
+      {
+        "km": 6.3,
+        "elevationM": 4.6,
+        "label": "6.3km"
+      },
+      {
+        "km": 6.45,
+        "elevationM": 3.3,
+        "label": "6.5km"
+      },
+      {
+        "km": 6.6,
+        "elevationM": 4.2,
+        "label": "6.6km"
+      },
+      {
+        "km": 6.75,
+        "elevationM": 6.4,
+        "label": "6.8km"
+      },
+      {
+        "km": 6.9,
+        "elevationM": 6.5,
+        "label": "6.9km"
+      },
+      {
+        "km": 7.05,
+        "elevationM": 4.4,
+        "label": "7.0km"
+      },
+      {
+        "km": 7.2,
+        "elevationM": 2.9,
+        "label": "7.2km"
+      },
+      {
+        "km": 7.35,
+        "elevationM": 2.1,
+        "label": "7.3km"
+      },
+      {
+        "km": 7.5,
+        "elevationM": 2.2,
+        "label": "7.5km"
+      },
+      {
+        "km": 7.65,
+        "elevationM": 2.9,
+        "label": "7.7km"
+      },
+      {
+        "km": 7.8,
+        "elevationM": 2.8,
+        "label": "7.8km"
+      },
+      {
+        "km": 7.95,
+        "elevationM": 2.0,
+        "label": "8.0km"
+      },
+      {
+        "km": 8.1,
+        "elevationM": 1.6,
+        "label": "8.1km"
+      },
+      {
+        "km": 8.25,
+        "elevationM": 1.7,
+        "label": "8.2km"
+      },
+      {
+        "km": 8.4,
+        "elevationM": 1.8,
+        "label": "8.4km"
+      },
+      {
+        "km": 8.55,
+        "elevationM": 2.0,
+        "label": "8.6km"
+      },
+      {
+        "km": 8.7,
+        "elevationM": 2.1,
+        "label": "8.7km"
+      },
+      {
+        "km": 8.85,
+        "elevationM": 1.9,
+        "label": "8.8km"
+      },
+      {
+        "km": 9.0,
+        "elevationM": 1.5,
+        "label": "9.0km"
+      },
+      {
+        "km": 9.15,
+        "elevationM": 1.2,
+        "label": "9.2km"
+      },
+      {
+        "km": 9.3,
+        "elevationM": 1.1,
+        "label": "9.3km"
+      },
+      {
+        "km": 9.45,
+        "elevationM": 1.1,
+        "label": "9.4km"
+      },
+      {
+        "km": 9.6,
+        "elevationM": 1.1,
+        "label": "9.6km"
+      },
+      {
+        "km": 9.75,
+        "elevationM": 1.2,
+        "label": "9.8km"
+      },
+      {
+        "km": 9.9,
+        "elevationM": 1.2,
+        "label": "9.9km"
+      },
+      {
+        "km": 10.05,
+        "elevationM": 1.1,
+        "label": "10.1km"
+      },
+      {
+        "km": 10.2,
+        "elevationM": 0.9,
+        "label": "10.2km"
+      },
+      {
+        "km": 10.35,
+        "elevationM": 0.8,
+        "label": "10.3km"
+      },
+      {
+        "km": 10.5,
+        "elevationM": 1.2,
+        "label": "10.5km"
+      },
+      {
+        "km": 10.65,
+        "elevationM": 1.9,
+        "label": "10.7km"
+      },
+      {
+        "km": 10.8,
+        "elevationM": 2.3,
+        "label": "10.8km"
+      },
+      {
+        "km": 10.95,
+        "elevationM": 2.5,
+        "label": "10.9km"
+      },
+      {
+        "km": 11.1,
+        "elevationM": 2.8,
+        "label": "11.1km"
+      },
+      {
+        "km": 11.25,
+        "elevationM": 2.2,
+        "label": "11.2km"
+      },
+      {
+        "km": 11.4,
+        "elevationM": 0.8,
+        "label": "11.4km"
+      },
+      {
+        "km": 11.55,
+        "elevationM": 0.1,
+        "label": "11.6km"
+      },
+      {
+        "km": 11.7,
+        "elevationM": 0.2,
+        "label": "11.7km"
+      },
+      {
+        "km": 11.85,
+        "elevationM": 0.3,
+        "label": "11.8km"
+      },
+      {
+        "km": 12.0,
+        "elevationM": 0.3,
+        "label": "12.0km"
+      },
+      {
+        "km": 12.15,
+        "elevationM": 0.3,
+        "label": "12.2km"
+      },
+      {
+        "km": 12.3,
+        "elevationM": -0.0,
+        "label": "12.3km"
+      },
+      {
+        "km": 12.45,
+        "elevationM": -0.5,
+        "label": "12.4km"
+      },
+      {
+        "km": 12.6,
+        "elevationM": -0.6,
+        "label": "12.6km"
+      },
+      {
+        "km": 12.75,
+        "elevationM": 0.1,
+        "label": "12.8km"
+      },
+      {
+        "km": 12.9,
+        "elevationM": 1.3,
+        "label": "12.9km"
+      },
+      {
+        "km": 13.05,
+        "elevationM": 1.4,
+        "label": "13.1km"
+      },
+      {
+        "km": 13.2,
+        "elevationM": 0.5,
+        "label": "13.2km"
+      },
+      {
+        "km": 13.35,
+        "elevationM": 0.1,
+        "label": "13.3km"
+      },
+      {
+        "km": 13.5,
+        "elevationM": 0.4,
+        "label": "13.5km"
+      },
+      {
+        "km": 13.65,
+        "elevationM": 1.4,
+        "label": "13.7km"
+      },
+      {
+        "km": 13.8,
+        "elevationM": 2.5,
+        "label": "13.8km"
+      },
+      {
+        "km": 13.95,
+        "elevationM": 2.1,
+        "label": "13.9km"
+      },
+      {
+        "km": 14.1,
+        "elevationM": 0.3,
+        "label": "14.1km"
+      },
+      {
+        "km": 14.25,
+        "elevationM": -0.6,
+        "label": "14.2km"
+      },
+      {
+        "km": 14.4,
+        "elevationM": -0.5,
+        "label": "14.4km"
+      },
+      {
+        "km": 14.55,
+        "elevationM": -0.5,
+        "label": "14.6km"
+      },
+      {
+        "km": 14.7,
+        "elevationM": -0.5,
+        "label": "14.7km"
+      },
+      {
+        "km": 14.85,
+        "elevationM": -0.6,
+        "label": "14.8km"
+      },
+      {
+        "km": 15.0,
+        "elevationM": -0.7,
+        "label": "15.0km"
+      },
+      {
+        "km": 15.15,
+        "elevationM": -0.6,
+        "label": "15.2km"
+      },
+      {
+        "km": 15.3,
+        "elevationM": -0.4,
+        "label": "15.3km"
+      },
+      {
+        "km": 15.45,
+        "elevationM": -0.1,
+        "label": "15.4km"
+      },
+      {
+        "km": 15.6,
+        "elevationM": 0.0,
+        "label": "15.6km"
+      },
+      {
+        "km": 15.75,
+        "elevationM": 0.0,
+        "label": "15.8km"
+      },
+      {
+        "km": 15.9,
+        "elevationM": 0.0,
+        "label": "15.9km"
+      },
+      {
+        "km": 16.05,
+        "elevationM": 0.0,
+        "label": "16.1km"
+      },
+      {
+        "km": 16.2,
+        "elevationM": 0.0,
+        "label": "16.2km"
+      },
+      {
+        "km": 16.35,
+        "elevationM": 0.1,
+        "label": "16.4km"
+      },
+      {
+        "km": 16.5,
+        "elevationM": 0.2,
+        "label": "16.5km"
+      },
+      {
+        "km": 16.65,
+        "elevationM": 0.1,
+        "label": "16.6km"
+      },
+      {
+        "km": 16.8,
+        "elevationM": 0.0,
+        "label": "16.8km"
+      },
+      {
+        "km": 16.95,
+        "elevationM": 0.0,
+        "label": "16.9km"
+      },
+      {
+        "km": 17.1,
+        "elevationM": 0.1,
+        "label": "17.1km"
+      },
+      {
+        "km": 17.25,
+        "elevationM": 0.1,
+        "label": "17.2km"
+      },
+      {
+        "km": 17.4,
+        "elevationM": -0.2,
+        "label": "17.4km"
+      },
+      {
+        "km": 17.55,
+        "elevationM": -0.4,
+        "label": "17.6km"
+      },
+      {
+        "km": 17.7,
+        "elevationM": -0.9,
+        "label": "17.7km"
+      },
+      {
+        "km": 17.85,
+        "elevationM": -1.5,
+        "label": "17.9km"
+      },
+      {
+        "km": 18.0,
+        "elevationM": -2.0,
+        "label": "18.0km"
+      },
+      {
+        "km": 18.15,
+        "elevationM": -2.1,
+        "label": "18.1km"
+      },
+      {
+        "km": 18.3,
+        "elevationM": -2.1,
+        "label": "18.3km"
+      },
+      {
+        "km": 18.45,
+        "elevationM": -2.0,
+        "label": "18.4km"
+      },
+      {
+        "km": 18.6,
+        "elevationM": -1.9,
+        "label": "18.6km"
+      },
+      {
+        "km": 18.75,
+        "elevationM": -2.0,
+        "label": "18.8km"
+      },
+      {
+        "km": 18.9,
+        "elevationM": -2.2,
+        "label": "18.9km"
+      },
+      {
+        "km": 19.05,
+        "elevationM": -2.3,
+        "label": "19.1km"
+      },
+      {
+        "km": 19.2,
+        "elevationM": -2.3,
+        "label": "19.2km"
+      },
+      {
+        "km": 19.35,
+        "elevationM": -2.2,
+        "label": "19.4km"
+      },
+      {
+        "km": 19.5,
+        "elevationM": -2.1,
+        "label": "19.5km"
+      },
+      {
+        "km": 19.65,
+        "elevationM": -1.9,
+        "label": "19.6km"
+      },
+      {
+        "km": 19.8,
+        "elevationM": -1.5,
+        "label": "19.8km"
+      },
+      {
+        "km": 19.95,
+        "elevationM": -1.0,
+        "label": "19.9km"
+      },
+      {
+        "km": 20.1,
+        "elevationM": 0.3,
+        "label": "20.1km"
+      },
+      {
+        "km": 20.25,
+        "elevationM": 1.5,
+        "label": "20.2km"
+      },
+      {
+        "km": 20.4,
+        "elevationM": 0.8,
+        "label": "20.4km"
+      },
+      {
+        "km": 20.55,
+        "elevationM": 0.0,
+        "label": "20.6km"
+      },
+      {
+        "km": 20.7,
+        "elevationM": 0.0,
+        "label": "20.7km"
+      },
+      {
+        "km": 20.85,
+        "elevationM": 0.0,
+        "label": "20.9km"
+      },
+      {
+        "km": 21.0,
+        "elevationM": 0.0,
+        "label": "21.0km"
+      },
+      {
+        "km": 21.15,
+        "elevationM": 0.0,
+        "label": "21.1km"
+      },
+      {
+        "km": 21.3,
+        "elevationM": 0.0,
+        "label": "21.3km"
+      },
+      {
+        "km": 21.45,
+        "elevationM": 0.0,
+        "label": "21.4km"
+      },
+      {
+        "km": 21.6,
+        "elevationM": 0.7,
+        "label": "21.6km"
+      },
+      {
+        "km": 21.75,
+        "elevationM": 2.2,
+        "label": "21.8km"
+      },
+      {
+        "km": 21.9,
+        "elevationM": 3.0,
+        "label": "21.9km"
+      },
+      {
+        "km": 22.05,
+        "elevationM": 2.0,
+        "label": "22.1km"
+      },
+      {
+        "km": 22.2,
+        "elevationM": -0.1,
+        "label": "22.2km"
+      },
+      {
+        "km": 22.35,
+        "elevationM": -1.4,
+        "label": "22.4km"
+      },
+      {
+        "km": 22.5,
+        "elevationM": -1.9,
+        "label": "22.5km"
+      },
+      {
+        "km": 22.65,
+        "elevationM": -2.1,
+        "label": "22.6km"
+      },
+      {
+        "km": 22.8,
+        "elevationM": -2.1,
+        "label": "22.8km"
+      },
+      {
+        "km": 22.95,
+        "elevationM": -2.2,
+        "label": "22.9km"
+      },
+      {
+        "km": 23.1,
+        "elevationM": -2.2,
+        "label": "23.1km"
+      },
+      {
+        "km": 23.25,
+        "elevationM": -2.1,
+        "label": "23.2km"
+      },
+      {
+        "km": 23.4,
+        "elevationM": -2.0,
+        "label": "23.4km"
+      },
+      {
+        "km": 23.55,
+        "elevationM": -2.0,
+        "label": "23.6km"
+      },
+      {
+        "km": 23.7,
+        "elevationM": -2.1,
+        "label": "23.7km"
+      },
+      {
+        "km": 23.85,
+        "elevationM": -2.2,
+        "label": "23.9km"
+      },
+      {
+        "km": 24.0,
+        "elevationM": -2.3,
+        "label": "24.0km"
+      },
+      {
+        "km": 24.15,
+        "elevationM": -2.2,
+        "label": "24.1km"
+      },
+      {
+        "km": 24.3,
+        "elevationM": -1.8,
+        "label": "24.3km"
+      },
+      {
+        "km": 24.45,
+        "elevationM": -1.1,
+        "label": "24.4km"
+      },
+      {
+        "km": 24.6,
+        "elevationM": -0.5,
+        "label": "24.6km"
+      },
+      {
+        "km": 24.75,
+        "elevationM": -0.0,
+        "label": "24.8km"
+      },
+      {
+        "km": 24.9,
+        "elevationM": 0.4,
+        "label": "24.9km"
+      },
+      {
+        "km": 25.05,
+        "elevationM": 0.2,
+        "label": "25.1km"
+      },
+      {
+        "km": 25.2,
+        "elevationM": 0.0,
+        "label": "25.2km"
+      },
+      {
+        "km": 25.35,
+        "elevationM": 0.0,
+        "label": "25.4km"
+      },
+      {
+        "km": 25.5,
+        "elevationM": 0.6,
+        "label": "25.5km"
+      },
+      {
+        "km": 25.65,
+        "elevationM": 1.7,
+        "label": "25.6km"
+      },
+      {
+        "km": 25.8,
+        "elevationM": 1.7,
+        "label": "25.8km"
+      },
+      {
+        "km": 25.95,
+        "elevationM": 0.6,
+        "label": "25.9km"
+      },
+      {
+        "km": 26.1,
+        "elevationM": 0.0,
+        "label": "26.1km"
+      },
+      {
+        "km": 26.25,
+        "elevationM": 0.0,
+        "label": "26.2km"
+      },
+      {
+        "km": 26.4,
+        "elevationM": 0.0,
+        "label": "26.4km"
+      },
+      {
+        "km": 26.55,
+        "elevationM": 0.0,
+        "label": "26.6km"
+      },
+      {
+        "km": 26.7,
+        "elevationM": 0.0,
+        "label": "26.7km"
+      },
+      {
+        "km": 26.85,
+        "elevationM": -0.1,
+        "label": "26.9km"
+      },
+      {
+        "km": 27.0,
+        "elevationM": -0.4,
+        "label": "27.0km"
+      },
+      {
+        "km": 27.15,
+        "elevationM": -0.4,
+        "label": "27.1km"
+      },
+      {
+        "km": 27.3,
+        "elevationM": -0.1,
+        "label": "27.3km"
+      },
+      {
+        "km": 27.45,
+        "elevationM": -0.1,
+        "label": "27.4km"
+      },
+      {
+        "km": 27.6,
+        "elevationM": -0.5,
+        "label": "27.6km"
+      },
+      {
+        "km": 27.75,
+        "elevationM": -0.7,
+        "label": "27.8km"
+      },
+      {
+        "km": 27.9,
+        "elevationM": -0.7,
+        "label": "27.9km"
+      },
+      {
+        "km": 28.05,
+        "elevationM": -0.0,
+        "label": "28.1km"
+      },
+      {
+        "km": 28.2,
+        "elevationM": 1.1,
+        "label": "28.2km"
+      },
+      {
+        "km": 28.35,
+        "elevationM": 1.7,
+        "label": "28.4km"
+      },
+      {
+        "km": 28.5,
+        "elevationM": 1.3,
+        "label": "28.5km"
+      },
+      {
+        "km": 28.65,
+        "elevationM": 0.5,
+        "label": "28.6km"
+      },
+      {
+        "km": 28.8,
+        "elevationM": 0.1,
+        "label": "28.8km"
+      },
+      {
+        "km": 28.95,
+        "elevationM": 0.6,
+        "label": "28.9km"
+      },
+      {
+        "km": 29.1,
+        "elevationM": 1.5,
+        "label": "29.1km"
+      },
+      {
+        "km": 29.25,
+        "elevationM": 1.4,
+        "label": "29.2km"
+      },
+      {
+        "km": 29.4,
+        "elevationM": 0.3,
+        "label": "29.4km"
+      },
+      {
+        "km": 29.55,
+        "elevationM": -0.4,
+        "label": "29.6km"
+      },
+      {
+        "km": 29.7,
+        "elevationM": -0.3,
+        "label": "29.7km"
+      },
+      {
+        "km": 29.85,
+        "elevationM": 0.2,
+        "label": "29.9km"
+      },
+      {
+        "km": 30.0,
+        "elevationM": 0.4,
+        "label": "30.0km"
+      },
+      {
+        "km": 30.15,
+        "elevationM": 0.4,
+        "label": "30.1km"
+      },
+      {
+        "km": 30.3,
+        "elevationM": 0.2,
+        "label": "30.3km"
+      },
+      {
+        "km": 30.45,
+        "elevationM": 0.0,
+        "label": "30.4km"
+      },
+      {
+        "km": 30.6,
+        "elevationM": -0.0,
+        "label": "30.6km"
+      },
+      {
+        "km": 30.75,
+        "elevationM": 0.0,
+        "label": "30.8km"
+      },
+      {
+        "km": 30.9,
+        "elevationM": 0.7,
+        "label": "30.9km"
+      },
+      {
+        "km": 31.05,
+        "elevationM": 1.8,
+        "label": "31.1km"
+      },
+      {
+        "km": 31.2,
+        "elevationM": 2.4,
+        "label": "31.2km"
+      },
+      {
+        "km": 31.35,
+        "elevationM": 2.5,
+        "label": "31.4km"
+      },
+      {
+        "km": 31.5,
+        "elevationM": 2.6,
+        "label": "31.5km"
+      },
+      {
+        "km": 31.65,
+        "elevationM": 2.3,
+        "label": "31.6km"
+      },
+      {
+        "km": 31.8,
+        "elevationM": 1.4,
+        "label": "31.8km"
+      },
+      {
+        "km": 31.95,
+        "elevationM": 1.1,
+        "label": "31.9km"
+      },
+      {
+        "km": 32.1,
+        "elevationM": 1.3,
+        "label": "32.1km"
+      },
+      {
+        "km": 32.25,
+        "elevationM": 1.4,
+        "label": "32.2km"
+      },
+      {
+        "km": 32.4,
+        "elevationM": 1.2,
+        "label": "32.4km"
+      },
+      {
+        "km": 32.55,
+        "elevationM": 1.0,
+        "label": "32.5km"
+      },
+      {
+        "km": 32.7,
+        "elevationM": 0.9,
+        "label": "32.7km"
+      },
+      {
+        "km": 32.85,
+        "elevationM": 0.9,
+        "label": "32.9km"
+      },
+      {
+        "km": 33.0,
+        "elevationM": 1.2,
+        "label": "33.0km"
+      },
+      {
+        "km": 33.15,
+        "elevationM": 1.6,
+        "label": "33.1km"
+      },
+      {
+        "km": 33.3,
+        "elevationM": 1.8,
+        "label": "33.3km"
+      },
+      {
+        "km": 33.45,
+        "elevationM": 1.8,
+        "label": "33.5km"
+      },
+      {
+        "km": 33.6,
+        "elevationM": 1.9,
+        "label": "33.6km"
+      },
+      {
+        "km": 33.75,
+        "elevationM": 2.1,
+        "label": "33.8km"
+      },
+      {
+        "km": 33.9,
+        "elevationM": 2.2,
+        "label": "33.9km"
+      },
+      {
+        "km": 34.05,
+        "elevationM": 2.0,
+        "label": "34.0km"
+      },
+      {
+        "km": 34.2,
+        "elevationM": 1.9,
+        "label": "34.2km"
+      },
+      {
+        "km": 34.35,
+        "elevationM": 1.9,
+        "label": "34.4km"
+      },
+      {
+        "km": 34.5,
+        "elevationM": 2.0,
+        "label": "34.5km"
+      },
+      {
+        "km": 34.65,
+        "elevationM": 2.0,
+        "label": "34.6km"
+      },
+      {
+        "km": 34.8,
+        "elevationM": 2.2,
+        "label": "34.8km"
+      },
+      {
+        "km": 34.95,
+        "elevationM": 2.8,
+        "label": "35.0km"
+      },
+      {
+        "km": 35.1,
+        "elevationM": 3.4,
+        "label": "35.1km"
+      },
+      {
+        "km": 35.25,
+        "elevationM": 4.1,
+        "label": "35.2km"
+      },
+      {
+        "km": 35.4,
+        "elevationM": 4.8,
+        "label": "35.4km"
+      },
+      {
+        "km": 35.55,
+        "elevationM": 5.1,
+        "label": "35.5km"
+      },
+      {
+        "km": 35.7,
+        "elevationM": 5.7,
+        "label": "35.7km"
+      },
+      {
+        "km": 35.85,
+        "elevationM": 7.4,
+        "label": "35.9km"
+      },
+      {
+        "km": 36.0,
+        "elevationM": 9.2,
+        "label": "36.0km"
+      },
+      {
+        "km": 36.15,
+        "elevationM": 8.3,
+        "label": "36.1km"
+      },
+      {
+        "km": 36.3,
+        "elevationM": 4.7,
+        "label": "36.3km"
+      },
+      {
+        "km": 36.45,
+        "elevationM": 2.5,
+        "label": "36.5km"
+      },
+      {
+        "km": 36.6,
+        "elevationM": 2.2,
+        "label": "36.6km"
+      },
+      {
+        "km": 36.75,
+        "elevationM": 2.1,
+        "label": "36.8km"
+      },
+      {
+        "km": 36.9,
+        "elevationM": 2.2,
+        "label": "36.9km"
+      },
+      {
+        "km": 37.05,
+        "elevationM": 2.3,
+        "label": "37.0km"
+      },
+      {
+        "km": 37.2,
+        "elevationM": 2.4,
+        "label": "37.2km"
+      },
+      {
+        "km": 37.35,
+        "elevationM": 2.4,
+        "label": "37.4km"
+      },
+      {
+        "km": 37.5,
+        "elevationM": 3.1,
+        "label": "37.5km"
+      },
+      {
+        "km": 37.65,
+        "elevationM": 4.6,
+        "label": "37.6km"
+      },
+      {
+        "km": 37.8,
+        "elevationM": 5.7,
+        "label": "37.8km"
+      },
+      {
+        "km": 37.95,
+        "elevationM": 5.8,
+        "label": "38.0km"
+      },
+      {
+        "km": 38.1,
+        "elevationM": 5.2,
+        "label": "38.1km"
+      },
+      {
+        "km": 38.25,
+        "elevationM": 4.0,
+        "label": "38.2km"
+      },
+      {
+        "km": 38.4,
+        "elevationM": 3.3,
+        "label": "38.4km"
+      },
+      {
+        "km": 38.55,
+        "elevationM": 3.1,
+        "label": "38.5km"
+      },
+      {
+        "km": 38.7,
+        "elevationM": 2.9,
+        "label": "38.7km"
+      },
+      {
+        "km": 38.85,
+        "elevationM": 2.7,
+        "label": "38.9km"
+      },
+      {
+        "km": 39.0,
+        "elevationM": 2.4,
+        "label": "39.0km"
+      },
+      {
+        "km": 39.15,
+        "elevationM": 2.1,
+        "label": "39.1km"
+      },
+      {
+        "km": 39.3,
+        "elevationM": 2.4,
+        "label": "39.3km"
+      },
+      {
+        "km": 39.45,
+        "elevationM": 3.1,
+        "label": "39.5km"
+      },
+      {
+        "km": 39.6,
+        "elevationM": 3.6,
+        "label": "39.6km"
+      },
+      {
+        "km": 39.75,
+        "elevationM": 3.6,
+        "label": "39.8km"
+      },
+      {
+        "km": 39.9,
+        "elevationM": 3.7,
+        "label": "39.9km"
+      },
+      {
+        "km": 40.05,
+        "elevationM": 3.8,
+        "label": "40.0km"
+      },
+      {
+        "km": 40.2,
+        "elevationM": 3.4,
+        "label": "40.2km"
+      },
+      {
+        "km": 40.35,
+        "elevationM": 2.5,
+        "label": "40.4km"
+      },
+      {
+        "km": 40.5,
+        "elevationM": 1.8,
+        "label": "40.5km"
+      },
+      {
+        "km": 40.65,
+        "elevationM": 2.0,
+        "label": "40.6km"
+      },
+      {
+        "km": 40.8,
+        "elevationM": 2.8,
+        "label": "40.8km"
+      },
+      {
+        "km": 40.95,
+        "elevationM": 3.1,
+        "label": "41.0km"
+      },
+      {
+        "km": 41.1,
+        "elevationM": 2.6,
+        "label": "41.1km"
+      },
+      {
+        "km": 41.25,
+        "elevationM": 1.6,
+        "label": "41.2km"
+      },
+      {
+        "km": 41.4,
+        "elevationM": 0.9,
+        "label": "41.4km"
+      },
+      {
+        "km": 41.55,
+        "elevationM": 1.0,
+        "label": "41.5km"
+      },
+      {
+        "km": 41.7,
+        "elevationM": 1.6,
+        "label": "41.7km"
+      },
+      {
+        "km": 41.85,
+        "elevationM": 2.1,
+        "label": "41.9km"
+      },
+      {
+        "km": 42.0,
+        "elevationM": 2.3,
+        "label": "42.0km"
+      },
+      {
+        "km": 42.15,
+        "elevationM": 2.3,
+        "label": "42.1km"
+      },
+      {
+        "km": 42.195,
+        "elevationM": 2.1,
+        "label": "フィニッシュ"
+      }
+    ]
+  },
+  "route": {
+    "sourceType": "waypoints",
+    "gpxFile": null,
+    "points": [
+      {
+        "lat": 35.7931,
+        "lng": 139.6838,
+        "km": 0.0
+      },
+      {
+        "lat": 35.79278,
+        "lng": 139.68558,
+        "km": 0.161
+      },
+      {
+        "lat": 35.79245,
+        "lng": 139.68735,
+        "km": 0.322
+      },
+      {
+        "lat": 35.79286,
+        "lng": 139.68948,
+        "km": 0.516
+      },
+      {
+        "lat": 35.79327,
+        "lng": 139.69161,
+        "km": 0.709
+      },
+      {
+        "lat": 35.79368,
+        "lng": 139.69375,
+        "km": 0.903
+      },
+      {
+        "lat": 35.79409,
+        "lng": 139.69588,
+        "km": 1.097
+      },
+      {
+        "lat": 35.7945,
+        "lng": 139.69801,
+        "km": 1.291
+      },
+      {
+        "lat": 35.79412,
+        "lng": 139.70018,
+        "km": 1.487
+      },
+      {
+        "lat": 35.79373,
+        "lng": 139.70234,
+        "km": 1.682
+      },
+      {
+        "lat": 35.79335,
+        "lng": 139.70451,
+        "km": 1.878
+      },
+      {
+        "lat": 35.79297,
+        "lng": 139.70667,
+        "km": 2.074
+      },
+      {
+        "lat": 35.79258,
+        "lng": 139.70884,
+        "km": 2.27
+      },
+      {
+        "lat": 35.7922,
+        "lng": 139.711,
+        "km": 2.466
+      },
+      {
+        "lat": 35.79163,
+        "lng": 139.71308,
+        "km": 2.661
+      },
+      {
+        "lat": 35.79107,
+        "lng": 139.71517,
+        "km": 2.855
+      },
+      {
+        "lat": 35.7905,
+        "lng": 139.71725,
+        "km": 3.049
+      },
+      {
+        "lat": 35.78993,
+        "lng": 139.71933,
+        "km": 3.244
+      },
+      {
+        "lat": 35.78937,
+        "lng": 139.72142,
+        "km": 3.438
+      },
+      {
+        "lat": 35.7888,
+        "lng": 139.7235,
+        "km": 3.632
+      },
+      {
+        "lat": 35.78804,
+        "lng": 139.72521,
+        "km": 3.804
+      },
+      {
+        "lat": 35.78728,
+        "lng": 139.72691,
+        "km": 3.976
+      },
+      {
+        "lat": 35.78652,
+        "lng": 139.72861,
+        "km": 4.148
+      },
+      {
+        "lat": 35.78576,
+        "lng": 139.73032,
+        "km": 4.32
+      },
+      {
+        "lat": 35.78491,
+        "lng": 139.73216,
+        "km": 4.507
+      },
+      {
+        "lat": 35.78406,
+        "lng": 139.73399,
+        "km": 4.694
+      },
+      {
+        "lat": 35.7832,
+        "lng": 139.73583,
+        "km": 4.881
+      },
+      {
+        "lat": 35.78235,
+        "lng": 139.73766,
+        "km": 5.069
+      },
+      {
+        "lat": 35.7815,
+        "lng": 139.7395,
+        "km": 5.256
+      },
+      {
+        "lat": 35.78051,
+        "lng": 139.74137,
+        "km": 5.453
+      },
+      {
+        "lat": 35.77952,
+        "lng": 139.74323,
+        "km": 5.65
+      },
+      {
+        "lat": 35.77852,
+        "lng": 139.7451,
+        "km": 5.848
+      },
+      {
+        "lat": 35.77753,
+        "lng": 139.74696,
+        "km": 6.045
+      },
+      {
+        "lat": 35.77654,
+        "lng": 139.74883,
+        "km": 6.242
+      },
+      {
+        "lat": 35.77553,
+        "lng": 139.75056,
+        "km": 6.431
+      },
+      {
+        "lat": 35.77452,
+        "lng": 139.7523,
+        "km": 6.619
+      },
+      {
+        "lat": 35.77352,
+        "lng": 139.75403,
+        "km": 6.808
+      },
+      {
+        "lat": 35.77251,
+        "lng": 139.75577,
+        "km": 6.997
+      },
+      {
+        "lat": 35.7715,
+        "lng": 139.7575,
+        "km": 7.186
+      },
+      {
+        "lat": 35.77025,
+        "lng": 139.75892,
+        "km": 7.371
+      },
+      {
+        "lat": 35.769,
+        "lng": 139.76033,
+        "km": 7.556
+      },
+      {
+        "lat": 35.76775,
+        "lng": 139.76175,
+        "km": 7.741
+      },
+      {
+        "lat": 35.7665,
+        "lng": 139.76317,
+        "km": 7.926
+      },
+      {
+        "lat": 35.76525,
+        "lng": 139.76458,
+        "km": 8.111
+      },
+      {
+        "lat": 35.764,
+        "lng": 139.766,
+        "km": 8.296
+      },
+      {
+        "lat": 35.7638,
+        "lng": 139.76808,
+        "km": 8.482
+      },
+      {
+        "lat": 35.7636,
+        "lng": 139.77017,
+        "km": 8.667
+      },
+      {
+        "lat": 35.7634,
+        "lng": 139.77225,
+        "km": 8.853
+      },
+      {
+        "lat": 35.7632,
+        "lng": 139.77433,
+        "km": 9.039
+      },
+      {
+        "lat": 35.763,
+        "lng": 139.77642,
+        "km": 9.224
+      },
+      {
+        "lat": 35.7628,
+        "lng": 139.7785,
+        "km": 9.41
+      },
+      {
+        "lat": 35.76265,
+        "lng": 139.78071,
+        "km": 9.606
+      },
+      {
+        "lat": 35.7625,
+        "lng": 139.78292,
+        "km": 9.802
+      },
+      {
+        "lat": 35.76234,
+        "lng": 139.78513,
+        "km": 9.998
+      },
+      {
+        "lat": 35.76219,
+        "lng": 139.78734,
+        "km": 10.195
+      },
+      {
+        "lat": 35.76204,
+        "lng": 139.78955,
+        "km": 10.391
+      },
+      {
+        "lat": 35.76106,
+        "lng": 139.79126,
+        "km": 10.576
+      },
+      {
+        "lat": 35.76008,
+        "lng": 139.79297,
+        "km": 10.761
+      },
+      {
+        "lat": 35.75911,
+        "lng": 139.79468,
+        "km": 10.946
+      },
+      {
+        "lat": 35.75813,
+        "lng": 139.79639,
+        "km": 11.131
+      },
+      {
+        "lat": 35.75715,
+        "lng": 139.7981,
+        "km": 11.316
+      },
+      {
+        "lat": 35.75627,
+        "lng": 139.79994,
+        "km": 11.505
+      },
+      {
+        "lat": 35.75539,
+        "lng": 139.80179,
+        "km": 11.694
+      },
+      {
+        "lat": 35.75451,
+        "lng": 139.80363,
+        "km": 11.883
+      },
+      {
+        "lat": 35.75364,
+        "lng": 139.80547,
+        "km": 12.072
+      },
+      {
+        "lat": 35.75276,
+        "lng": 139.80731,
+        "km": 12.262
+      },
+      {
+        "lat": 35.75188,
+        "lng": 139.80916,
+        "km": 12.451
+      },
+      {
+        "lat": 35.751,
+        "lng": 139.811,
+        "km": 12.64
+      },
+      {
+        "lat": 35.75011,
+        "lng": 139.81279,
+        "km": 12.825
+      },
+      {
+        "lat": 35.74923,
+        "lng": 139.81457,
+        "km": 13.01
+      },
+      {
+        "lat": 35.74834,
+        "lng": 139.81636,
+        "km": 13.195
+      },
+      {
+        "lat": 35.74746,
+        "lng": 139.81814,
+        "km": 13.38
+      },
+      {
+        "lat": 35.74657,
+        "lng": 139.81993,
+        "km": 13.566
+      },
+      {
+        "lat": 35.74569,
+        "lng": 139.82171,
+        "km": 13.751
+      },
+      {
+        "lat": 35.7448,
+        "lng": 139.8235,
+        "km": 13.936
+      },
+      {
+        "lat": 35.74308,
+        "lng": 139.8247,
+        "km": 14.151
+      },
+      {
+        "lat": 35.74136,
+        "lng": 139.8259,
+        "km": 14.367
+      },
+      {
+        "lat": 35.73964,
+        "lng": 139.8271,
+        "km": 14.582
+      },
+      {
+        "lat": 35.73792,
+        "lng": 139.8283,
+        "km": 14.798
+      },
+      {
+        "lat": 35.7362,
+        "lng": 139.8295,
+        "km": 15.013
+      },
+      {
+        "lat": 35.73486,
+        "lng": 139.8307,
+        "km": 15.194
+      },
+      {
+        "lat": 35.73352,
+        "lng": 139.8319,
+        "km": 15.374
+      },
+      {
+        "lat": 35.73218,
+        "lng": 139.8331,
+        "km": 15.555
+      },
+      {
+        "lat": 35.73084,
+        "lng": 139.8343,
+        "km": 15.736
+      },
+      {
+        "lat": 35.7295,
+        "lng": 139.8355,
+        "km": 15.916
+      },
+      {
+        "lat": 35.72831,
+        "lng": 139.83696,
+        "km": 16.1
+      },
+      {
+        "lat": 35.72711,
+        "lng": 139.83843,
+        "km": 16.283
+      },
+      {
+        "lat": 35.72592,
+        "lng": 139.83989,
+        "km": 16.467
+      },
+      {
+        "lat": 35.72411,
+        "lng": 139.83943,
+        "km": 16.668
+      },
+      {
+        "lat": 35.72231,
+        "lng": 139.83896,
+        "km": 16.869
+      },
+      {
+        "lat": 35.7205,
+        "lng": 139.8385,
+        "km": 17.07
+      },
+      {
+        "lat": 35.71864,
+        "lng": 139.83824,
+        "km": 17.275
+      },
+      {
+        "lat": 35.71678,
+        "lng": 139.83798,
+        "km": 17.479
+      },
+      {
+        "lat": 35.71492,
+        "lng": 139.83772,
+        "km": 17.683
+      },
+      {
+        "lat": 35.71343,
+        "lng": 139.83902,
+        "km": 17.881
+      },
+      {
+        "lat": 35.71195,
+        "lng": 139.84031,
+        "km": 18.08
+      },
+      {
+        "lat": 35.71046,
+        "lng": 139.84161,
+        "km": 18.279
+      },
+      {
+        "lat": 35.70897,
+        "lng": 139.84291,
+        "km": 18.477
+      },
+      {
+        "lat": 35.70749,
+        "lng": 139.8442,
+        "km": 18.676
+      },
+      {
+        "lat": 35.706,
+        "lng": 139.8455,
+        "km": 18.874
+      },
+      {
+        "lat": 35.70431,
+        "lng": 139.8467,
+        "km": 19.087
+      },
+      {
+        "lat": 35.70261,
+        "lng": 139.8479,
+        "km": 19.3
+      },
+      {
+        "lat": 35.70092,
+        "lng": 139.84911,
+        "km": 19.513
+      },
+      {
+        "lat": 35.69923,
+        "lng": 139.85031,
+        "km": 19.727
+      },
+      {
+        "lat": 35.69753,
+        "lng": 139.85151,
+        "km": 19.94
+      },
+      {
+        "lat": 35.69584,
+        "lng": 139.85271,
+        "km": 20.153
+      },
+      {
+        "lat": 35.6943,
+        "lng": 139.85367,
+        "km": 20.341
+      },
+      {
+        "lat": 35.69276,
+        "lng": 139.85463,
+        "km": 20.529
+      },
+      {
+        "lat": 35.69122,
+        "lng": 139.85558,
+        "km": 20.717
+      },
+      {
+        "lat": 35.68968,
+        "lng": 139.85654,
+        "km": 20.905
+      },
+      {
+        "lat": 35.68814,
+        "lng": 139.8575,
+        "km": 21.093
+      },
+      {
+        "lat": 35.68806,
+        "lng": 139.8575,
+        "km": 21.102
+      },
+      {
+        "lat": 35.6896,
+        "lng": 139.85654,
+        "km": 21.29
+      },
+      {
+        "lat": 35.69114,
+        "lng": 139.85558,
+        "km": 21.478
+      },
+      {
+        "lat": 35.69268,
+        "lng": 139.85463,
+        "km": 21.666
+      },
+      {
+        "lat": 35.69422,
+        "lng": 139.85367,
+        "km": 21.854
+      },
+      {
+        "lat": 35.69576,
+        "lng": 139.85271,
+        "km": 22.042
+      },
+      {
+        "lat": 35.69745,
+        "lng": 139.85151,
+        "km": 22.255
+      },
+      {
+        "lat": 35.69915,
+        "lng": 139.85031,
+        "km": 22.468
+      },
+      {
+        "lat": 35.70084,
+        "lng": 139.84911,
+        "km": 22.682
+      },
+      {
+        "lat": 35.70253,
+        "lng": 139.8479,
+        "km": 22.895
+      },
+      {
+        "lat": 35.70423,
+        "lng": 139.8467,
+        "km": 23.108
+      },
+      {
+        "lat": 35.70592,
+        "lng": 139.8455,
+        "km": 23.321
+      },
+      {
+        "lat": 35.70741,
+        "lng": 139.8442,
+        "km": 23.519
+      },
+      {
+        "lat": 35.70889,
+        "lng": 139.84291,
+        "km": 23.718
+      },
+      {
+        "lat": 35.71038,
+        "lng": 139.84161,
+        "km": 23.916
+      },
+      {
+        "lat": 35.71187,
+        "lng": 139.84031,
+        "km": 24.115
+      },
+      {
+        "lat": 35.71335,
+        "lng": 139.83902,
+        "km": 24.314
+      },
+      {
+        "lat": 35.71484,
+        "lng": 139.83772,
+        "km": 24.512
+      },
+      {
+        "lat": 35.7167,
+        "lng": 139.83798,
+        "km": 24.716
+      },
+      {
+        "lat": 35.71856,
+        "lng": 139.83824,
+        "km": 24.92
+      },
+      {
+        "lat": 35.72042,
+        "lng": 139.8385,
+        "km": 25.124
+      },
+      {
+        "lat": 35.72223,
+        "lng": 139.83896,
+        "km": 25.326
+      },
+      {
+        "lat": 35.72403,
+        "lng": 139.83943,
+        "km": 25.527
+      },
+      {
+        "lat": 35.72584,
+        "lng": 139.83989,
+        "km": 25.728
+      },
+      {
+        "lat": 35.72703,
+        "lng": 139.83843,
+        "km": 25.912
+      },
+      {
+        "lat": 35.72823,
+        "lng": 139.83696,
+        "km": 26.095
+      },
+      {
+        "lat": 35.72942,
+        "lng": 139.8355,
+        "km": 26.279
+      },
+      {
+        "lat": 35.73076,
+        "lng": 139.8343,
+        "km": 26.459
+      },
+      {
+        "lat": 35.7321,
+        "lng": 139.8331,
+        "km": 26.64
+      },
+      {
+        "lat": 35.73344,
+        "lng": 139.8319,
+        "km": 26.821
+      },
+      {
+        "lat": 35.73478,
+        "lng": 139.8307,
+        "km": 27.001
+      },
+      {
+        "lat": 35.73612,
+        "lng": 139.8295,
+        "km": 27.182
+      },
+      {
+        "lat": 35.73784,
+        "lng": 139.8283,
+        "km": 27.397
+      },
+      {
+        "lat": 35.73956,
+        "lng": 139.8271,
+        "km": 27.613
+      },
+      {
+        "lat": 35.74128,
+        "lng": 139.8259,
+        "km": 27.828
+      },
+      {
+        "lat": 35.743,
+        "lng": 139.8247,
+        "km": 28.044
+      },
+      {
+        "lat": 35.74472,
+        "lng": 139.8235,
+        "km": 28.259
+      },
+      {
+        "lat": 35.74561,
+        "lng": 139.82171,
+        "km": 28.444
+      },
+      {
+        "lat": 35.74649,
+        "lng": 139.81993,
+        "km": 28.629
+      },
+      {
+        "lat": 35.74738,
+        "lng": 139.81814,
+        "km": 28.815
+      },
+      {
+        "lat": 35.74826,
+        "lng": 139.81636,
+        "km": 29.0
+      },
+      {
+        "lat": 35.74915,
+        "lng": 139.81457,
+        "km": 29.185
+      },
+      {
+        "lat": 35.75003,
+        "lng": 139.81279,
+        "km": 29.37
+      },
+      {
+        "lat": 35.75092,
+        "lng": 139.811,
+        "km": 29.555
+      },
+      {
+        "lat": 35.7518,
+        "lng": 139.80916,
+        "km": 29.744
+      },
+      {
+        "lat": 35.75268,
+        "lng": 139.80731,
+        "km": 29.933
+      },
+      {
+        "lat": 35.75356,
+        "lng": 139.80547,
+        "km": 30.123
+      },
+      {
+        "lat": 35.75443,
+        "lng": 139.80363,
+        "km": 30.312
+      },
+      {
+        "lat": 35.75531,
+        "lng": 139.80179,
+        "km": 30.501
+      },
+      {
+        "lat": 35.75619,
+        "lng": 139.79994,
+        "km": 30.69
+      },
+      {
+        "lat": 35.75707,
+        "lng": 139.7981,
+        "km": 30.879
+      },
+      {
+        "lat": 35.75805,
+        "lng": 139.79639,
+        "km": 31.064
+      },
+      {
+        "lat": 35.75903,
+        "lng": 139.79468,
+        "km": 31.249
+      },
+      {
+        "lat": 35.76,
+        "lng": 139.79297,
+        "km": 31.434
+      },
+      {
+        "lat": 35.76098,
+        "lng": 139.79126,
+        "km": 31.619
+      },
+      {
+        "lat": 35.76196,
+        "lng": 139.78955,
+        "km": 31.804
+      },
+      {
+        "lat": 35.76211,
+        "lng": 139.78734,
+        "km": 32.0
+      },
+      {
+        "lat": 35.76226,
+        "lng": 139.78513,
+        "km": 32.197
+      },
+      {
+        "lat": 35.76242,
+        "lng": 139.78292,
+        "km": 32.393
+      },
+      {
+        "lat": 35.76257,
+        "lng": 139.78071,
+        "km": 32.589
+      },
+      {
+        "lat": 35.76272,
+        "lng": 139.7785,
+        "km": 32.785
+      },
+      {
+        "lat": 35.76292,
+        "lng": 139.77642,
+        "km": 32.971
+      },
+      {
+        "lat": 35.76312,
+        "lng": 139.77433,
+        "km": 33.156
+      },
+      {
+        "lat": 35.76332,
+        "lng": 139.77225,
+        "km": 33.342
+      },
+      {
+        "lat": 35.76352,
+        "lng": 139.77017,
+        "km": 33.528
+      },
+      {
+        "lat": 35.76372,
+        "lng": 139.76808,
+        "km": 33.713
+      },
+      {
+        "lat": 35.76392,
+        "lng": 139.766,
+        "km": 33.899
+      },
+      {
+        "lat": 35.76517,
+        "lng": 139.76458,
+        "km": 34.084
+      },
+      {
+        "lat": 35.76642,
+        "lng": 139.76317,
+        "km": 34.269
+      },
+      {
+        "lat": 35.76767,
+        "lng": 139.76175,
+        "km": 34.454
+      },
+      {
+        "lat": 35.76892,
+        "lng": 139.76033,
+        "km": 34.639
+      },
+      {
+        "lat": 35.77017,
+        "lng": 139.75892,
+        "km": 34.824
+      },
+      {
+        "lat": 35.77142,
+        "lng": 139.7575,
+        "km": 35.009
+      },
+      {
+        "lat": 35.77243,
+        "lng": 139.75577,
+        "km": 35.198
+      },
+      {
+        "lat": 35.77344,
+        "lng": 139.75403,
+        "km": 35.387
+      },
+      {
+        "lat": 35.77444,
+        "lng": 139.7523,
+        "km": 35.576
+      },
+      {
+        "lat": 35.77545,
+        "lng": 139.75056,
+        "km": 35.764
+      },
+      {
+        "lat": 35.77646,
+        "lng": 139.74883,
+        "km": 35.953
+      },
+      {
+        "lat": 35.77745,
+        "lng": 139.74696,
+        "km": 36.15
+      },
+      {
+        "lat": 35.77844,
+        "lng": 139.7451,
+        "km": 36.347
+      },
+      {
+        "lat": 35.77944,
+        "lng": 139.74323,
+        "km": 36.545
+      },
+      {
+        "lat": 35.78043,
+        "lng": 139.74137,
+        "km": 36.742
+      },
+      {
+        "lat": 35.78142,
+        "lng": 139.7395,
+        "km": 36.939
+      },
+      {
+        "lat": 35.78227,
+        "lng": 139.73766,
+        "km": 37.126
+      },
+      {
+        "lat": 35.78312,
+        "lng": 139.73583,
+        "km": 37.314
+      },
+      {
+        "lat": 35.78398,
+        "lng": 139.73399,
+        "km": 37.501
+      },
+      {
+        "lat": 35.78483,
+        "lng": 139.73216,
+        "km": 37.688
+      },
+      {
+        "lat": 35.78568,
+        "lng": 139.73032,
+        "km": 37.875
+      },
+      {
+        "lat": 35.78644,
+        "lng": 139.72861,
+        "km": 38.047
+      },
+      {
+        "lat": 35.7872,
+        "lng": 139.72691,
+        "km": 38.219
+      },
+      {
+        "lat": 35.78796,
+        "lng": 139.72521,
+        "km": 38.391
+      },
+      {
+        "lat": 35.78872,
+        "lng": 139.7235,
+        "km": 38.563
+      },
+      {
+        "lat": 35.78929,
+        "lng": 139.72142,
+        "km": 38.757
+      },
+      {
+        "lat": 35.78985,
+        "lng": 139.71933,
+        "km": 38.951
+      },
+      {
+        "lat": 35.79042,
+        "lng": 139.71725,
+        "km": 39.146
+      },
+      {
+        "lat": 35.79099,
+        "lng": 139.71517,
+        "km": 39.34
+      },
+      {
+        "lat": 35.79155,
+        "lng": 139.71308,
+        "km": 39.534
+      },
+      {
+        "lat": 35.79212,
+        "lng": 139.711,
+        "km": 39.729
+      },
+      {
+        "lat": 35.7925,
+        "lng": 139.70884,
+        "km": 39.925
+      },
+      {
+        "lat": 35.79289,
+        "lng": 139.70667,
+        "km": 40.121
+      },
+      {
+        "lat": 35.79327,
+        "lng": 139.70451,
+        "km": 40.317
+      },
+      {
+        "lat": 35.79365,
+        "lng": 139.70234,
+        "km": 40.513
+      },
+      {
+        "lat": 35.79404,
+        "lng": 139.70018,
+        "km": 40.708
+      },
+      {
+        "lat": 35.79442,
+        "lng": 139.69801,
+        "km": 40.904
+      },
+      {
+        "lat": 35.79401,
+        "lng": 139.69588,
+        "km": 41.098
+      },
+      {
+        "lat": 35.7936,
+        "lng": 139.69375,
+        "km": 41.292
+      },
+      {
+        "lat": 35.79319,
+        "lng": 139.69161,
+        "km": 41.486
+      },
+      {
+        "lat": 35.79278,
+        "lng": 139.68948,
+        "km": 41.679
+      },
+      {
+        "lat": 35.79237,
+        "lng": 139.68735,
+        "km": 41.873
+      },
+      {
+        "lat": 35.7927,
+        "lng": 139.68558,
+        "km": 42.034
+      },
+      {
+        "lat": 35.79302,
+        "lng": 139.6838,
+        "km": 42.195
+      }
+    ],
+    "waypoints": [
+      {
+        "km": 0.0,
+        "name": "地点0.0km",
+        "lat": 35.7931,
+        "lng": 139.6838
+      },
+      {
+        "km": 0.322,
+        "name": "地点0.3km",
+        "lat": 35.79245,
+        "lng": 139.68735
+      },
+      {
+        "km": 0.709,
+        "name": "地点0.7km",
+        "lat": 35.79327,
+        "lng": 139.69161
+      },
+      {
+        "km": 1.097,
+        "name": "地点1.1km",
+        "lat": 35.79409,
+        "lng": 139.69588
+      },
+      {
+        "km": 1.487,
+        "name": "地点1.5km",
+        "lat": 35.79412,
+        "lng": 139.70018
+      },
+      {
+        "km": 1.878,
+        "name": "地点1.9km",
+        "lat": 35.79335,
+        "lng": 139.70451
+      },
+      {
+        "km": 2.27,
+        "name": "地点2.3km",
+        "lat": 35.79258,
+        "lng": 139.70884
+      },
+      {
+        "km": 2.661,
+        "name": "地点2.7km",
+        "lat": 35.79163,
+        "lng": 139.71308
+      },
+      {
+        "km": 3.049,
+        "name": "地点3.0km",
+        "lat": 35.7905,
+        "lng": 139.71725
+      },
+      {
+        "km": 3.438,
+        "name": "地点3.4km",
+        "lat": 35.78937,
+        "lng": 139.72142
+      },
+      {
+        "km": 3.804,
+        "name": "地点3.8km",
+        "lat": 35.78804,
+        "lng": 139.72521
+      },
+      {
+        "km": 4.148,
+        "name": "地点4.1km",
+        "lat": 35.78652,
+        "lng": 139.72861
+      },
+      {
+        "km": 4.507,
+        "name": "地点4.5km",
+        "lat": 35.78491,
+        "lng": 139.73216
+      },
+      {
+        "km": 4.881,
+        "name": "地点4.9km",
+        "lat": 35.7832,
+        "lng": 139.73583
+      },
+      {
+        "km": 5.256,
+        "name": "地点5.3km",
+        "lat": 35.7815,
+        "lng": 139.7395
+      },
+      {
+        "km": 5.65,
+        "name": "地点5.7km",
+        "lat": 35.77952,
+        "lng": 139.74323
+      },
+      {
+        "km": 6.045,
+        "name": "地点6.0km",
+        "lat": 35.77753,
+        "lng": 139.74696
+      },
+      {
+        "km": 6.431,
+        "name": "地点6.4km",
+        "lat": 35.77553,
+        "lng": 139.75056
+      },
+      {
+        "km": 6.808,
+        "name": "地点6.8km",
+        "lat": 35.77352,
+        "lng": 139.75403
+      },
+      {
+        "km": 7.186,
+        "name": "地点7.2km",
+        "lat": 35.7715,
+        "lng": 139.7575
+      },
+      {
+        "km": 7.556,
+        "name": "地点7.6km",
+        "lat": 35.769,
+        "lng": 139.76033
+      },
+      {
+        "km": 7.926,
+        "name": "地点7.9km",
+        "lat": 35.7665,
+        "lng": 139.76317
+      },
+      {
+        "km": 8.296,
+        "name": "地点8.3km",
+        "lat": 35.764,
+        "lng": 139.766
+      },
+      {
+        "km": 8.667,
+        "name": "地点8.7km",
+        "lat": 35.7636,
+        "lng": 139.77017
+      },
+      {
+        "km": 9.039,
+        "name": "地点9.0km",
+        "lat": 35.7632,
+        "lng": 139.77433
+      },
+      {
+        "km": 9.41,
+        "name": "地点9.4km",
+        "lat": 35.7628,
+        "lng": 139.7785
+      },
+      {
+        "km": 9.802,
+        "name": "地点9.8km",
+        "lat": 35.7625,
+        "lng": 139.78292
+      },
+      {
+        "km": 10.195,
+        "name": "地点10.2km",
+        "lat": 35.76219,
+        "lng": 139.78734
+      },
+      {
+        "km": 10.576,
+        "name": "地点10.6km",
+        "lat": 35.76106,
+        "lng": 139.79126
+      },
+      {
+        "km": 10.946,
+        "name": "地点10.9km",
+        "lat": 35.75911,
+        "lng": 139.79468
+      },
+      {
+        "km": 11.316,
+        "name": "地点11.3km",
+        "lat": 35.75715,
+        "lng": 139.7981
+      },
+      {
+        "km": 11.694,
+        "name": "地点11.7km",
+        "lat": 35.75539,
+        "lng": 139.80179
+      },
+      {
+        "km": 12.072,
+        "name": "地点12.1km",
+        "lat": 35.75364,
+        "lng": 139.80547
+      },
+      {
+        "km": 12.451,
+        "name": "地点12.5km",
+        "lat": 35.75188,
+        "lng": 139.80916
+      },
+      {
+        "km": 12.825,
+        "name": "地点12.8km",
+        "lat": 35.75011,
+        "lng": 139.81279
+      },
+      {
+        "km": 13.195,
+        "name": "地点13.2km",
+        "lat": 35.74834,
+        "lng": 139.81636
+      },
+      {
+        "km": 13.566,
+        "name": "地点13.6km",
+        "lat": 35.74657,
+        "lng": 139.81993
+      },
+      {
+        "km": 13.936,
+        "name": "地点13.9km",
+        "lat": 35.7448,
+        "lng": 139.8235
+      },
+      {
+        "km": 14.367,
+        "name": "地点14.4km",
+        "lat": 35.74136,
+        "lng": 139.8259
+      },
+      {
+        "km": 14.798,
+        "name": "地点14.8km",
+        "lat": 35.73792,
+        "lng": 139.8283
+      },
+      {
+        "km": 15.194,
+        "name": "地点15.2km",
+        "lat": 35.73486,
+        "lng": 139.8307
+      },
+      {
+        "km": 15.555,
+        "name": "地点15.6km",
+        "lat": 35.73218,
+        "lng": 139.8331
+      },
+      {
+        "km": 15.916,
+        "name": "地点15.9km",
+        "lat": 35.7295,
+        "lng": 139.8355
+      },
+      {
+        "km": 16.283,
+        "name": "地点16.3km",
+        "lat": 35.72711,
+        "lng": 139.83843
+      },
+      {
+        "km": 16.668,
+        "name": "地点16.7km",
+        "lat": 35.72411,
+        "lng": 139.83943
+      },
+      {
+        "km": 17.07,
+        "name": "地点17.1km",
+        "lat": 35.7205,
+        "lng": 139.8385
+      },
+      {
+        "km": 17.479,
+        "name": "地点17.5km",
+        "lat": 35.71678,
+        "lng": 139.83798
+      },
+      {
+        "km": 17.881,
+        "name": "地点17.9km",
+        "lat": 35.71343,
+        "lng": 139.83902
+      },
+      {
+        "km": 18.279,
+        "name": "地点18.3km",
+        "lat": 35.71046,
+        "lng": 139.84161
+      },
+      {
+        "km": 18.676,
+        "name": "地点18.7km",
+        "lat": 35.70749,
+        "lng": 139.8442
+      },
+      {
+        "km": 19.087,
+        "name": "地点19.1km",
+        "lat": 35.70431,
+        "lng": 139.8467
+      },
+      {
+        "km": 19.513,
+        "name": "地点19.5km",
+        "lat": 35.70092,
+        "lng": 139.84911
+      },
+      {
+        "km": 19.94,
+        "name": "地点19.9km",
+        "lat": 35.69753,
+        "lng": 139.85151
+      },
+      {
+        "km": 20.341,
+        "name": "地点20.3km",
+        "lat": 35.6943,
+        "lng": 139.85367
+      },
+      {
+        "km": 20.717,
+        "name": "地点20.7km",
+        "lat": 35.69122,
+        "lng": 139.85558
+      },
+      {
+        "km": 21.093,
+        "name": "地点21.1km",
+        "lat": 35.68814,
+        "lng": 139.8575
+      },
+      {
+        "km": 21.478,
+        "name": "地点21.5km",
+        "lat": 35.69114,
+        "lng": 139.85558
+      },
+      {
+        "km": 21.854,
+        "name": "地点21.9km",
+        "lat": 35.69422,
+        "lng": 139.85367
+      },
+      {
+        "km": 22.255,
+        "name": "地点22.3km",
+        "lat": 35.69745,
+        "lng": 139.85151
+      },
+      {
+        "km": 22.682,
+        "name": "地点22.7km",
+        "lat": 35.70084,
+        "lng": 139.84911
+      },
+      {
+        "km": 23.108,
+        "name": "地点23.1km",
+        "lat": 35.70423,
+        "lng": 139.8467
+      },
+      {
+        "km": 23.519,
+        "name": "地点23.5km",
+        "lat": 35.70741,
+        "lng": 139.8442
+      },
+      {
+        "km": 23.916,
+        "name": "地点23.9km",
+        "lat": 35.71038,
+        "lng": 139.84161
+      },
+      {
+        "km": 24.314,
+        "name": "地点24.3km",
+        "lat": 35.71335,
+        "lng": 139.83902
+      },
+      {
+        "km": 24.716,
+        "name": "地点24.7km",
+        "lat": 35.7167,
+        "lng": 139.83798
+      },
+      {
+        "km": 25.124,
+        "name": "地点25.1km",
+        "lat": 35.72042,
+        "lng": 139.8385
+      },
+      {
+        "km": 25.527,
+        "name": "地点25.5km",
+        "lat": 35.72403,
+        "lng": 139.83943
+      },
+      {
+        "km": 25.912,
+        "name": "地点25.9km",
+        "lat": 35.72703,
+        "lng": 139.83843
+      },
+      {
+        "km": 26.279,
+        "name": "地点26.3km",
+        "lat": 35.72942,
+        "lng": 139.8355
+      },
+      {
+        "km": 26.64,
+        "name": "地点26.6km",
+        "lat": 35.7321,
+        "lng": 139.8331
+      },
+      {
+        "km": 27.001,
+        "name": "地点27.0km",
+        "lat": 35.73478,
+        "lng": 139.8307
+      },
+      {
+        "km": 27.397,
+        "name": "地点27.4km",
+        "lat": 35.73784,
+        "lng": 139.8283
+      },
+      {
+        "km": 27.828,
+        "name": "地点27.8km",
+        "lat": 35.74128,
+        "lng": 139.8259
+      },
+      {
+        "km": 28.259,
+        "name": "地点28.3km",
+        "lat": 35.74472,
+        "lng": 139.8235
+      },
+      {
+        "km": 28.629,
+        "name": "地点28.6km",
+        "lat": 35.74649,
+        "lng": 139.81993
+      },
+      {
+        "km": 29.0,
+        "name": "地点29.0km",
+        "lat": 35.74826,
+        "lng": 139.81636
+      },
+      {
+        "km": 29.37,
+        "name": "地点29.4km",
+        "lat": 35.75003,
+        "lng": 139.81279
+      },
+      {
+        "km": 29.744,
+        "name": "地点29.7km",
+        "lat": 35.7518,
+        "lng": 139.80916
+      },
+      {
+        "km": 30.123,
+        "name": "地点30.1km",
+        "lat": 35.75356,
+        "lng": 139.80547
+      },
+      {
+        "km": 30.501,
+        "name": "地点30.5km",
+        "lat": 35.75531,
+        "lng": 139.80179
+      },
+      {
+        "km": 30.879,
+        "name": "地点30.9km",
+        "lat": 35.75707,
+        "lng": 139.7981
+      },
+      {
+        "km": 31.249,
+        "name": "地点31.2km",
+        "lat": 35.75903,
+        "lng": 139.79468
+      },
+      {
+        "km": 31.619,
+        "name": "地点31.6km",
+        "lat": 35.76098,
+        "lng": 139.79126
+      },
+      {
+        "km": 32.0,
+        "name": "地点32.0km",
+        "lat": 35.76211,
+        "lng": 139.78734
+      },
+      {
+        "km": 32.393,
+        "name": "地点32.4km",
+        "lat": 35.76242,
+        "lng": 139.78292
+      },
+      {
+        "km": 32.785,
+        "name": "地点32.8km",
+        "lat": 35.76272,
+        "lng": 139.7785
+      },
+      {
+        "km": 33.156,
+        "name": "地点33.2km",
+        "lat": 35.76312,
+        "lng": 139.77433
+      },
+      {
+        "km": 33.528,
+        "name": "地点33.5km",
+        "lat": 35.76352,
+        "lng": 139.77017
+      },
+      {
+        "km": 33.899,
+        "name": "地点33.9km",
+        "lat": 35.76392,
+        "lng": 139.766
+      },
+      {
+        "km": 34.269,
+        "name": "地点34.3km",
+        "lat": 35.76642,
+        "lng": 139.76317
+      },
+      {
+        "km": 34.639,
+        "name": "地点34.6km",
+        "lat": 35.76892,
+        "lng": 139.76033
+      },
+      {
+        "km": 35.009,
+        "name": "地点35.0km",
+        "lat": 35.77142,
+        "lng": 139.7575
+      },
+      {
+        "km": 35.387,
+        "name": "地点35.4km",
+        "lat": 35.77344,
+        "lng": 139.75403
+      },
+      {
+        "km": 35.764,
+        "name": "地点35.8km",
+        "lat": 35.77545,
+        "lng": 139.75056
+      },
+      {
+        "km": 36.15,
+        "name": "地点36.1km",
+        "lat": 35.77745,
+        "lng": 139.74696
+      },
+      {
+        "km": 36.545,
+        "name": "地点36.5km",
+        "lat": 35.77944,
+        "lng": 139.74323
+      },
+      {
+        "km": 36.939,
+        "name": "地点36.9km",
+        "lat": 35.78142,
+        "lng": 139.7395
+      },
+      {
+        "km": 37.314,
+        "name": "地点37.3km",
+        "lat": 35.78312,
+        "lng": 139.73583
+      },
+      {
+        "km": 37.688,
+        "name": "地点37.7km",
+        "lat": 35.78483,
+        "lng": 139.73216
+      },
+      {
+        "km": 38.047,
+        "name": "地点38.0km",
+        "lat": 35.78644,
+        "lng": 139.72861
+      },
+      {
+        "km": 38.391,
+        "name": "地点38.4km",
+        "lat": 35.78796,
+        "lng": 139.72521
+      },
+      {
+        "km": 38.757,
+        "name": "地点38.8km",
+        "lat": 35.78929,
+        "lng": 139.72142
+      },
+      {
+        "km": 39.146,
+        "name": "地点39.1km",
+        "lat": 35.79042,
+        "lng": 139.71725
+      },
+      {
+        "km": 39.534,
+        "name": "地点39.5km",
+        "lat": 35.79155,
+        "lng": 139.71308
+      },
+      {
+        "km": 39.925,
+        "name": "地点39.9km",
+        "lat": 35.7925,
+        "lng": 139.70884
+      },
+      {
+        "km": 40.317,
+        "name": "地点40.3km",
+        "lat": 35.79327,
+        "lng": 139.70451
+      },
+      {
+        "km": 40.708,
+        "name": "地点40.7km",
+        "lat": 35.79404,
+        "lng": 139.70018
+      },
+      {
+        "km": 41.098,
+        "name": "地点41.1km",
+        "lat": 35.79401,
+        "lng": 139.69588
+      },
+      {
+        "km": 41.486,
+        "name": "地点41.5km",
+        "lat": 35.79319,
+        "lng": 139.69161
+      },
+      {
+        "km": 41.873,
+        "name": "地点41.9km",
+        "lat": 35.79237,
+        "lng": 139.68735
+      },
+      {
+        "km": 42.195,
+        "name": "地点42.2km",
+        "lat": 35.79302,
+        "lng": 139.6838
+      }
+    ]
+  },
+  "sampleRunners": [
+    {
+      "id": "itabashi_sample_1",
+      "name": "サンプルランナーA（サブ3ペース）",
+      "bib": "1101",
+      "color": "#ec4899",
+      "note": "日本陸連公認の超高速フラットコースで自己ベスト狙いのサブ3（サンプル）",
+      "splits": {
+        "start": 0,
+        "cp5k": 1211,
+        "cp10k": 2431,
+        "cp15k": 3660,
+        "cp20k": 4898,
+        "half": 5171,
+        "cp25k": 6145,
+        "cp30k": 7401,
+        "cp35k": 8665,
+        "cp40k": 9938,
+        "finish": 10500
+      }
+    },
+    {
+      "id": "itabashi_sample_2",
+      "name": "サンプルランナーB（サブ3:45ペース）",
+      "bib": "2202",
+      "color": "#06b6d4",
+      "note": "川風を読みつつ荒川大橋折返し後も均等ラップで3時間45分切り（サンプル）",
+      "splits": {
+        "start": 0,
+        "cp5k": 1546,
+        "cp10k": 3103,
+        "cp15k": 4671,
+        "cp20k": 6251,
+        "half": 6600,
+        "cp25k": 7842,
+        "cp30k": 9445,
+        "cp35k": 11058,
+        "cp40k": 12683,
+        "finish": 13400
+      }
+    },
+    {
+      "id": "itabashi_sample_3",
+      "name": "サンプルランナーC（サブ4:45・エイド堪能ペース）",
+      "bib": "3303",
+      "color": "#10b981",
+      "note": "コーラ・ドーナツ・おにぎり・フィニッシュ後のシャーベットを楽しむ（サンプル）",
+      "splits": {
+        "start": 0,
+        "cp5k": 1973,
+        "cp10k": 3960,
+        "cp15k": 5961,
+        "cp20k": 7977,
+        "half": 8422,
+        "cp25k": 10008,
+        "cp30k": 12052,
+        "cp35k": 14112,
+        "cp40k": 16185,
+        "finish": 17100
+      }
+    },
+    {
+      "id": "itabashi_sample_4",
+      "name": "サンプルランナーD（制限時間内完走ペース）",
+      "bib": "4404",
+      "color": "#f59e0b",
+      "note": "ゆとりある7時間制限（第1・第2関門通過）での初フル完走（サンプル）",
+      "splits": {
+        "start": 0,
+        "cp5k": 2700,
+        "cp10k": 5419,
+        "cp15k": 8158,
+        "cp20k": 10916,
+        "half": 11524,
+        "cp25k": 13695,
+        "cp30k": 16493,
+        "cp35k": 19311,
+        "cp40k": 22148,
+        "finish": 23400
+      }
+    }
+  ]
+}
