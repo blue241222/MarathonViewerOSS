@@ -180,7 +180,8 @@
       "distanceKm": 8.0,
       "intervalKm": 4.0,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "ソルトアリーナ東（17.4km地点と同位置）"
@@ -192,7 +193,8 @@
       "distanceKm": 14.0,
       "intervalKm": 6.0,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "浜方・工場南側エリア"
@@ -204,7 +206,8 @@
       "distanceKm": 17.4,
       "intervalKm": 3.4,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "ソルトアリーナ東（8km地点と同位置）"
@@ -216,7 +219,8 @@
       "distanceKm": 22.0,
       "intervalKm": 4.6,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "防府駅南通り・防府市役所東"
@@ -228,7 +232,8 @@
       "distanceKm": 27.0,
       "intervalKm": 5.0,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "潮合付近"
@@ -240,7 +245,8 @@
       "distanceKm": 31.2,
       "intervalKm": 4.2,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "華西中学校南"
@@ -252,7 +258,8 @@
       "distanceKm": 34.0,
       "intervalKm": 2.8,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "植松東（県道187号）"
@@ -264,10 +271,22 @@
       "distanceKm": 39.0,
       "intervalKm": 5.0,
       "items": [
-        "水"
+        "水",
+        "スペシャルドリンク（対象選手）"
       ],
       "isSpecial": false,
       "note": "三田尻大橋南東"
+    },
+    {
+      "id": "aid_finish",
+      "distanceKm": 42.195,
+      "name": "フィニッシュ会場（キリンレモンスタジアム・ソルトアリーナ防府）",
+      "items": [
+        "フィニッシュドリンク",
+        "おもてなし広場協賛試供品"
+      ],
+      "isSpecial": true,
+      "note": "競技志向大会のためコース上は水（および対象選手スペシャルドリンク）中心・ゴール後にドリンク配布＆おもてなし広場あり"
     }
   ],
   "elevationSummary": {

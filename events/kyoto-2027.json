@@ -202,205 +202,190 @@
   ],
   "aidStations": [
     {
-      "id": "aid-1",
-      "stationNo": 1,
-      "name": "第1給水所（罧原堤付近）",
+      "id": "aid1",
       "distanceKm": 4.5,
-      "intervalKm": 4.5,
+      "name": "第1給水所（罧原堤付近）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "lat": 35.00226,
-      "lng": 135.69262
+      "note": "マイカップ・マイボトル給水併設"
     },
     {
-      "id": "aid-2",
-      "stationNo": 2,
-      "name": "第2給水所（広沢池方面）",
+      "id": "aid2",
       "distanceKm": 7.9,
-      "intervalKm": 3.4,
+      "name": "第2給水所（広沢池方面）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "lat": 35.02058,
-      "lng": 135.6756
+      "note": "嵐山〜広沢池エリア"
     },
     {
-      "id": "aid-3",
-      "stationNo": 3,
-      "name": "第3給水所（きぬかけの路周辺）",
+      "id": "aid3",
       "distanceKm": 10.6,
-      "intervalKm": 2.7,
+      "name": "第3給水所（きぬかけの路周辺）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "塩飴"
       ],
       "isSpecial": false,
-      "lat": 35.02609,
-      "lng": 135.70026
+      "note": "仁和寺・龍安寺エリアのアップダウン"
     },
     {
-      "id": "aid-4",
-      "stationNo": 4,
-      "name": "第4給水所（立命館大学前付近）",
+      "id": "aid4",
       "distanceKm": 12.5,
-      "intervalKm": 1.9,
+      "name": "第4給水所（立命館大学前付近）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "塩タブレット"
       ],
       "isSpecial": false,
-      "lat": 35.02992,
-      "lng": 135.71539
+      "note": "きぬかけの路〜馬代通"
     },
     {
-      "id": "aid-5",
-      "stationNo": 5,
-      "name": "第5給水所（衣笠・平野神社周辺）",
+      "id": "aid5",
       "distanceKm": 15.3,
-      "intervalKm": 2.8,
+      "name": "第5給水所（衣笠・紫野高校前付近）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "バナナ"
       ],
-      "isSpecial": false,
-      "lat": 35.03458,
-      "lng": 135.7319
+      "isSpecial": true,
+      "note": "最初の給食ポイント"
     },
     {
-      "id": "aid-6",
-      "stationNo": 6,
-      "name": "第6給水所（西賀茂手前）",
+      "id": "aid6",
       "distanceKm": 17.6,
-      "intervalKm": 2.3,
+      "name": "第6給水所（西賀茂手前）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "都こんぶ（塩こんぶ）"
       ],
-      "isSpecial": false,
-      "lat": 35.04485,
-      "lng": 135.73903
+      "isSpecial": true,
+      "note": "今宮通〜船岡東通・塩分補給"
     },
     {
-      "id": "aid-7",
-      "stationNo": 7,
-      "name": "第7給水所（上賀茂橋周辺）",
+      "id": "aid7",
       "distanceKm": 20.6,
-      "intervalKm": 3.0,
+      "name": "第7給水所（上賀茂橋・北山大橋東付近）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "パン",
+        "ミニトマト"
       ],
-      "isSpecial": false,
-      "lat": 35.06209,
-      "lng": 135.74396
+      "isSpecial": true,
+      "note": "中間点手前のエネルギー補給"
     },
     {
-      "id": "aid-8",
-      "stationNo": 8,
-      "name": "第8給水所（北山通周辺）",
+      "id": "aid8",
       "distanceKm": 23.1,
-      "intervalKm": 2.5,
+      "name": "第8給水所（北山通周辺）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "バナナ",
+        "塩飴"
       ],
-      "isSpecial": false,
-      "lat": 35.05055,
-      "lng": 135.75878
+      "isSpecial": true,
+      "note": "北山通折返し区間"
     },
     {
-      "id": "aid-9",
-      "stationNo": 9,
-      "name": "第9給水所（下鴨本通北山西・植物園付近）",
+      "id": "aid9",
       "distanceKm": 26.5,
-      "intervalKm": 3.4,
+      "name": "第9給水所（下鴨本通北山西・府立植物園付近）",
       "items": [
         "水",
         "スポーツドリンク",
         "生八つ橋",
-        "京ばあむ"
+        "京ばあむ",
+        "バナナ"
       ],
       "isSpecial": true,
-      "lat": 35.05161,
-      "lng": 135.77871
+      "note": "京都マラソン定番の名物銘菓エイド"
     },
     {
-      "id": "aid-10",
-      "stationNo": 10,
-      "name": "第10給水所（賀茂川河川敷）",
+      "id": "aid10",
       "distanceKm": 29.5,
-      "intervalKm": 3.0,
+      "name": "第10給水所（賀茂川河川敷）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "京都米おにぎり",
+        "都こんぶ"
       ],
-      "isSpecial": false,
-      "lat": 35.04936,
-      "lng": 135.75803
+      "isSpecial": true,
+      "note": "賀茂川河川敷の炭水化物＆塩分補給"
     },
     {
-      "id": "aid-11",
-      "stationNo": 11,
-      "name": "第11給水所（荒神橋西詰南）",
+      "id": "aid11",
       "distanceKm": 32.2,
-      "intervalKm": 2.7,
+      "name": "第11給水所（荒神橋西詰南）",
       "items": [
         "水",
         "スポーツドリンク",
-        "いちご"
+        "いちご",
+        "京都ベーカリーパン"
       ],
       "isSpecial": true,
-      "lat": 35.02674,
-      "lng": 135.76987
+      "note": "30km以降の元気が出る名物いちご＆パンエイド"
     },
     {
-      "id": "aid-12",
-      "stationNo": 12,
-      "name": "第12給水所（京都市役所前付近）",
+      "id": "aid12",
       "distanceKm": 35.1,
-      "intervalKm": 2.9,
+      "name": "第12給水所（京都市役所前付近）",
       "items": [
         "水",
         "スポーツドリンク",
-        "生八つ橋"
+        "生八つ橋",
+        "バナナ"
       ],
       "isSpecial": true,
-      "lat": 35.01758,
-      "lng": 135.7701
+      "note": "市役所前折返し・京都銘菓＆バナナ"
     },
     {
-      "id": "aid-13",
-      "stationNo": 13,
-      "name": "第13給水所（京都精華学園中学・高等学校北）",
+      "id": "aid13",
       "distanceKm": 37.2,
-      "intervalKm": 2.1,
+      "name": "第13給水所（京都精華学園中学・高等学校北）",
       "items": [
         "水",
         "スポーツドリンク",
-        "京ばあむ"
+        "京ばあむ",
+        "千寿せんべい（京都銘菓）"
       ],
       "isSpecial": true,
-      "lat": 35.02568,
-      "lng": 135.7786
+      "note": "今出川通の登りに備える銘菓エイド"
     },
     {
-      "id": "aid-14",
-      "stationNo": 14,
-      "name": "第14給水所（東山近衛北付近）",
+      "id": "aid14",
       "distanceKm": 40.8,
-      "intervalKm": 3.6,
+      "name": "第14給水所（東山近衛北付近）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "塩タブレット"
       ],
       "isSpecial": false,
-      "lat": 35.02231,
-      "lng": 135.77856
+      "note": "平安神宮フィニッシュ直前の最終給水"
+    },
+    {
+      "id": "aid_finish",
+      "distanceKm": 42.195,
+      "name": "フィニッシュ（平安神宮前・みやこめっせ）",
+      "items": [
+        "水",
+        "スポーツドリンク",
+        "フィニッシュ補給食"
+      ],
+      "isSpecial": true,
+      "note": "完走後ドリンク＆おもてなしエリア"
     }
   ],
   "route": {

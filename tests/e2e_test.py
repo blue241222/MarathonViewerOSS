@@ -68,9 +68,9 @@ def main():
             )
             page.fill("#filter-keyword", "")
 
-            # 3.5. レース前画面：右パネル切替（エイド ⇄ ペース＆関門試算）＋高低差シミュレーション再生確認
+            # 3.5. レース前画面：右パネル切替（エイド ⇄ ペース試算）＋高低差シミュレーション再生確認
             page.click("#side-tab-pacer")
-            page.wait_for_selector("#pacer-gate-table tbody tr", timeout=5000)
+            page.wait_for_selector("#pace-segments-list .pace-seg-row", timeout=5000)
             page.click("#side-tab-spots")
             page.click("#btn-course-sim-toggle")
             page.wait_for_timeout(250)

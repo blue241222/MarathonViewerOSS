@@ -6,7 +6,7 @@
   <title>MarathonViewerOSS | 汎用マラソンコース・エイド・リプレイビューア</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=5">
+  <link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
   <header class="app-header">
@@ -67,7 +67,7 @@
         </li>
         <li>
           <strong>⏱️ 大会前のコース確認＆レースペース試算</strong>
-          <span>坂道や給水・給食・関門位置を事前にチェックできるほか、目標タイムとスタートロスから各関門の余裕時間や勾配考慮の5km目標ラップを試算できます。</span>
+          <span>坂道や給水・給食・関門位置を事前にチェックできるほか、区間ごとのペースを自分で調整して予想ゴールタイムと通過時刻を試算できます。</span>
         </li>
         <li>
           <strong>🏁 大会後のチームデータ取込で振り返り可視化</strong>
@@ -89,14 +89,14 @@
         </article>
 
         <article class="welcome-shot-card">
-          <button type="button" class="welcome-shot-thumb" data-lightbox-src="assets/guide/pacer-sim.png" data-lightbox-caption="レース前（ペース＆関門試算）：地図の横でエイド一覧とペース試算を切替え、関門余裕や5km目標ラップを算出">
-            <img src="assets/guide/pacer-sim.png" alt="コース地図の横で目標タイムと関門余裕・5km目標ラップを試算する画面" loading="lazy">
+          <button type="button" class="welcome-shot-thumb" data-lightbox-src="assets/guide/pacer-sim.png" data-lightbox-caption="レース前（ペース試算）：コース地図の横で区間ごとのペースを自分で調整し、予想ゴールと各地点通過タイムを試算">
+            <img src="assets/guide/pacer-sim.png" alt="コース地図の横で区間ごとのペースを自分で設定して予想ゴールを試算する画面" loading="lazy">
             <span class="welcome-shot-zoom">🔍 拡大</span>
           </button>
           <div class="welcome-shot-body">
-            <h3>⏱️ レース前：ペース＆関門余裕シミュレーター</h3>
-            <p>コース地点一覧のパネルで「エイド・関門」と「ペース試算」をワンタップ切替。目標タイム・スタートロス・勾配考慮から全関門の余裕と5kmラップを試算できます。</p>
-            <button type="button" class="btn btn-sm" data-welcome-action="pacer">⏱️ ペース＆関門を試算する</button>
+            <h3>⏱️ レース前：区間ごとのレースペース試算</h3>
+            <p>コース地点一覧のパネルで「エイド・関門」と「ペース試算」をワンタップ切替。区間の高低差を見ながら自分のペースを自由に設定して予想ゴールを試算できます。</p>
+            <button type="button" class="btn btn-sm" data-welcome-action="pacer">⏱️ ペースを試算する</button>
           </div>
         </article>
 
@@ -141,7 +141,7 @@
               📍 エイド・関門 <span id="spot-count-badge" class="side-tab-count">0件</span>
             </button>
             <button type="button" class="side-tab-btn" id="side-tab-pacer" data-side-tab="pacer" role="tab" aria-selected="false">
-              ⏱️ ペース＆関門試算
+              ⏱️ ペース試算
             </button>
           </div>
 
@@ -149,96 +149,46 @@
           <div id="side-pane-spots" class="side-pane active">
             <div class="side-pane-head">
               <h2 class="card-title" id="spot-list-title">コース地点一覧</h2>
-              <button type="button" id="btn-quick-open-pacer" class="btn btn-sm" title="目標タイム・関門余裕を試算">⏱️ ペース試算へ</button>
+              <button type="button" id="btn-quick-open-pacer" class="btn btn-sm" title="区間ペースを自分で設定して試算">⏱️ ペース試算へ</button>
             </div>
             <div id="spot-list" class="spot-list"></div>
           </div>
 
-          <!-- 右パネル2: 目標タイム＆関門余裕シミュレーター（仮想ペーサー） -->
+          <!-- 右パネル2: 自分で区間設定できるシンプルペース試算 -->
           <div id="side-pane-pacer" class="side-pane">
-            <div class="side-pane-head">
-              <h2 class="card-title">⏱️ ペース＆関門試算</h2>
-              <span id="pacer-event-badge" class="meta-chip"></span>
-            </div>
-
-            <div class="pacer-preset-bar" id="pacer-preset-buttons" aria-label="目標タイムプリセット">
-              <button type="button" class="chip-btn" data-preset-sec="10740">サブ3</button>
-              <button type="button" class="chip-btn" data-preset-sec="12540">サブ3.5</button>
-              <button type="button" class="chip-btn active" data-preset-sec="14340">サブ4</button>
-              <button type="button" class="chip-btn" data-preset-sec="16140">サブ4.5</button>
-              <button type="button" class="chip-btn" data-preset-sec="17940">サブ5</button>
-              <button type="button" class="chip-btn" data-preset-sec="limit">制限-5分</button>
-            </div>
-
-            <div class="pacer-compact-controls">
-              <div class="form-field">
-                <label>目標ネットタイム</label>
-                <div class="pacer-time-inputs">
-                  <input type="number" id="pacer-hours" min="1" max="10" value="3" aria-label="目標時間">
-                  <span>時間</span>
-                  <input type="number" id="pacer-minutes" min="0" max="59" value="59" aria-label="目標分">
-                  <span>分</span>
-                  <input type="number" id="pacer-seconds" min="0" max="59" value="0" aria-label="目標秒">
-                  <span>秒</span>
+            <div class="pace-total-summary-card">
+              <div class="pace-total-left">
+                <span class="pace-total-flag">🏁</span>
+                <div class="pace-total-texts">
+                  <span class="pace-total-label">予想ゴール (<span id="pace-total-dist">42.195</span>km)</span>
+                  <strong class="pace-total-time" id="pace-goal-time">04:00:00</strong>
                 </div>
               </div>
-
-              <div class="pacer-compact-row2">
-                <div class="form-field">
-                  <label for="pacer-start-loss">スタートロス（分）</label>
-                  <div class="pacer-loss-wrap">
-                    <input type="range" id="pacer-start-loss-range" min="0" max="30" value="0" step="1" aria-label="スタートロス分スライダー">
-                    <div class="pacer-loss-num">
-                      <input type="number" id="pacer-start-loss" min="0" max="60" value="0" aria-label="スタートロス分">
-                      <span>分</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="form-field">
-                  <label for="pacer-strategy">ペース配分</label>
-                  <select id="pacer-strategy">
-                    <option value="even">イーブン（均等）</option>
-                    <option value="grade">勾配考慮（坂道配分）</option>
-                    <option value="negative">ネガティブ（後半上）</option>
-                    <option value="positive">前半貯金（前半速）</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-field">
-                <label for="pacer-runner-name">仮想ペーサー表示名（リプレイ用）</label>
-                <input type="text" id="pacer-runner-name" placeholder="例: ペーサー(3:59)">
+              <div class="pace-total-right">
+                <span class="pace-total-avg-label">平均ペース</span>
+                <span class="pace-total-avg-val" id="pace-avg-val">5'41"/km</span>
               </div>
             </div>
 
-            <div id="pacer-summary-banner" class="pacer-summary-banner"></div>
-
-            <div class="pacer-actions">
-              <button type="button" id="btn-pacer-sim-course" class="btn btn-primary btn-sm">▶ このペースで高低差を走る</button>
-              <button type="button" id="btn-pacer-replay" class="btn btn-accent btn-sm">🏁 レース後リプレイで並走</button>
-              <button type="button" id="btn-pacer-add" class="btn btn-sm">＋ 走者追加</button>
+            <div class="pacer-preset-bar" id="pacer-preset-buttons" aria-label="一括目標プリセット">
+              <span class="pace-preset-label">一括目標:</span>
+              <button type="button" class="chip-btn" data-preset-sec="10800">3.0h</button>
+              <button type="button" class="chip-btn" data-preset-sec="12600">3.5h</button>
+              <button type="button" class="chip-btn active" data-preset-sec="14400">4.0h</button>
+              <button type="button" class="chip-btn" data-preset-sec="16200">4.5h</button>
+              <button type="button" class="chip-btn" data-preset-sec="18000">5.0h</button>
+              <button type="button" class="chip-btn" data-preset-sec="19800">5.5h</button>
+              <button type="button" class="chip-btn" data-preset-sec="21600">6.0h</button>
             </div>
 
-            <div class="pacer-subtabs" role="tablist" aria-label="試算結果表示切替">
-              <button type="button" class="pacer-subtab-btn active" data-pacer-subtab="gates" role="tab" aria-selected="true">
-                🚧 関門余裕 <span id="pacer-gate-badge" class="side-tab-count"></span>
-              </button>
-              <button type="button" class="pacer-subtab-btn" data-pacer-subtab="splits" role="tab" aria-selected="false">
-                📊 5kmラップ <span id="pacer-avg-pace-badge" class="side-tab-count"></span>
-              </button>
-            </div>
+            <div id="pace-segments-list" class="pace-segments-list"></div>
 
-            <div id="pacer-subpane-gates" class="pacer-subpane active">
-              <div class="table-scroll pacer-scroll-box">
-                <table class="data-table pacer-table" id="pacer-gate-table"></table>
+            <div class="pace-slim-footer">
+              <div class="pace-footer-btns">
+                <button type="button" id="btn-pace-reset" class="btn btn-sm">🔄 リセット</button>
+                <button type="button" id="btn-pacer-sim-course" class="btn btn-primary btn-sm">▶ このペースで走る</button>
               </div>
-            </div>
-
-            <div id="pacer-subpane-splits" class="pacer-subpane">
-              <div class="table-scroll pacer-scroll-box">
-                <table class="data-table pacer-table" id="pacer-split-table"></table>
-              </div>
+              <span class="pace-slim-guide">💡 各区間の分・秒または［−］［＋］で10秒ずつ調整</span>
             </div>
           </div>
         </div>
@@ -488,6 +438,6 @@ Finish 03:51:40"></textarea>
   <script src="js/gpx-parser.js?v=2"></script>
   <script src="js/ouen-parser.js?v=2"></script>
   <script src="js/mascots.js?v=2"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

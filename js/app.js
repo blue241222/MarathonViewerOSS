@@ -119,6 +119,7 @@
       courseMarkersLayer: null,
       courseMarkerById: {},
       courseHoverMarker: null,
+      courseHoverMarkerMode: null,
       replay: null,
       replayTileLayer: null,
       replayRouteLayer: null,
@@ -134,12 +135,10 @@
       spots: [],
       svgMeta: null
     },
-    pacer: {
-      targetTimeSec: 14340, // 3:59:00 (サブ4)
-      startLossMin: 0,
-      strategy: 'even',
-      customName: '',
-      lastPlan: null
+    pace: {
+      segments: [],
+      selectedSegId: null,
+      presetSec: 14400
     }
   };
 
@@ -353,6 +352,7 @@
     if (state.maps.course && state.maps.courseHoverMarker) {
       state.maps.course.removeLayer(state.maps.courseHoverMarker);
       state.maps.courseHoverMarker = null;
+      state.maps.courseHoverMarkerMode = null;
     }
 
     if (state.maps.course && state.maps.replay) {
@@ -998,6 +998,7 @@
     if (state.maps.course && state.maps.courseHoverMarker) {
       state.maps.course.removeLayer(state.maps.courseHoverMarker);
       state.maps.courseHoverMarker = null;
+      state.maps.courseHoverMarkerMode = null;
     }
     resetCourseHoverReadout();
   }
@@ -1055,32 +1056,87 @@
       }
     }
 
-    // 2. 地図上の連動マーカー更新
+    // 2. 地図上の連動マーカー更新（シミュレーション中は走る人、ホバー時は地点ピン）
     if (state.maps.course && typeof L !== 'undefined') {
       const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, km);
       if (pos) {
-        const badgePrefix = isSim ? '🏃 ' : '';
-        const iconHtml = `
-          <div class="course-hover-pin">
-            <div class="course-hover-dot" style="background:${sCol};"></div>
-            <div class="course-hover-label">${badgePrefix}${km.toFixed(1)}km · ${elev.toFixed(0)}m</div>
-          </div>
-        `;
-        const icon = L.divIcon({
-          className: 'custom-div-icon',
-          html: iconHtml,
-          iconSize: [110, 38],
-          iconAnchor: [55, 8]
-        });
-        if (!state.maps.courseHoverMarker) {
-          state.maps.courseHoverMarker = L.marker(pos, {
-            icon,
-            interactive: false,
-            zIndexOffset: 900
-          }).addTo(state.maps.course);
+        if (isSim && Mascot && typeof Mascot.renderRunningMascotSvg === 'function') {
+          const pAhead = Geo.interpolateLatLngAtKm(state.courseHover.routePts, Math.min(totalKm, km + 0.05));
+          const pBehind = Geo.interpolateLatLngAtKm(state.courseHover.routePts, Math.max(0, km - 0.05));
+          const isFacingLeft = pAhead && pBehind && (pAhead[1] - pBehind[1]) < -0.00001;
+          const isFinished = km >= totalKm - 0.02;
+          const pose = isFinished ? 'finish' : (state.courseSim.running ? 'run' : 'stand');
+          const spriteHtml = Mascot.renderRunningMascotSvg('cap', '#2563eb', 40, state.courseSim.phase, pose);
+          const labelText = `${km.toFixed(1)}km · ${elev.toFixed(0)}m`;
+
+          if (state.maps.courseHoverMarker && state.maps.courseHoverMarkerMode !== 'sim') {
+            state.maps.course.removeLayer(state.maps.courseHoverMarker);
+            state.maps.courseHoverMarker = null;
+          }
+
+          if (!state.maps.courseHoverMarker) {
+            const pinHtml = `
+              <div class="mascot-pin-wrap ${isFacingLeft ? 'mascot-flip' : ''} ${state.courseSim.running ? 'mascot-running' : ''} ${isFinished ? 'mascot-finished' : ''}" style="--runner-color:#2563eb;">
+                <span class="mascot-sprite">${spriteHtml}</span>
+                <span class="mascot-name-pill">${labelText}</span>
+              </div>
+            `;
+            const icon = L.divIcon({
+              className: 'custom-div-icon',
+              html: pinHtml,
+              iconSize: [96, 56],
+              iconAnchor: [48, 38]
+            });
+            state.maps.courseHoverMarker = L.marker(pos, {
+              icon,
+              interactive: false,
+              zIndexOffset: 950
+            }).addTo(state.maps.course);
+            state.maps.courseHoverMarkerMode = 'sim';
+          } else {
+            state.maps.courseHoverMarker.setLatLng(pos);
+            const el = state.maps.courseHoverMarker.getElement();
+            if (el) {
+              const wrap = el.querySelector('.mascot-pin-wrap');
+              if (wrap) {
+                wrap.classList.toggle('mascot-flip', Boolean(isFacingLeft));
+                wrap.classList.toggle('mascot-running', Boolean(state.courseSim.running && !isFinished));
+                wrap.classList.toggle('mascot-finished', Boolean(isFinished));
+              }
+              const spEl = el.querySelector('.mascot-sprite');
+              if (spEl) spEl.innerHTML = spriteHtml;
+              const lblEl = el.querySelector('.mascot-name-pill');
+              if (lblEl) lblEl.textContent = labelText;
+            }
+          }
         } else {
-          state.maps.courseHoverMarker.setLatLng(pos);
-          state.maps.courseHoverMarker.setIcon(icon);
+          if (state.maps.courseHoverMarker && state.maps.courseHoverMarkerMode !== 'dot') {
+            state.maps.course.removeLayer(state.maps.courseHoverMarker);
+            state.maps.courseHoverMarker = null;
+          }
+          const iconHtml = `
+            <div class="course-hover-pin">
+              <div class="course-hover-dot" style="background:${sCol};"></div>
+              <div class="course-hover-label">${km.toFixed(1)}km · ${elev.toFixed(0)}m</div>
+            </div>
+          `;
+          const icon = L.divIcon({
+            className: 'custom-div-icon',
+            html: iconHtml,
+            iconSize: [110, 38],
+            iconAnchor: [55, 8]
+          });
+          if (!state.maps.courseHoverMarker) {
+            state.maps.courseHoverMarker = L.marker(pos, {
+              icon,
+              interactive: false,
+              zIndexOffset: 900
+            }).addTo(state.maps.course);
+            state.maps.courseHoverMarkerMode = 'dot';
+          } else {
+            state.maps.courseHoverMarker.setLatLng(pos);
+            state.maps.courseHoverMarker.setIcon(icon);
+          }
         }
         if (isSim && state.courseSim.running) {
           const b = state.maps.course.getBounds();
@@ -1091,7 +1147,7 @@
       }
     }
 
-    // 3. 最寄りスポット＆仮想ペーサー通過予想を読み出しバーへ表示
+    // 3. 最寄りスポット＆ペース試算通過予想を読み出しバーへ表示
     let nearestSpot = null;
     let nearestDist = Infinity;
     (state.courseHover.spots || []).forEach((sp) => {
@@ -1108,10 +1164,10 @@
       : '';
 
     let pacerText = '';
-    if (state.pacer.lastPlan && typeof state.pacer.lastPlan.grossTimeAtKm === 'function') {
-      const grossSec = Math.round(state.pacer.lastPlan.grossTimeAtKm(km));
-      const clockStr = Ouen.formatClockTime(ev.startTime, grossSec).slice(0, 5);
-      pacerText = `<span class="elev-hover-spot">⏱️ ペース試算 ${clockStr} (${Ouen.formatSecondsToTime(Math.round(state.pacer.lastPlan.netTimeAtKm(km)))})</span>`;
+    const paceElapsedSec = computePaceTimeAtKm(km);
+    if (paceElapsedSec !== null) {
+      const clockStr = Ouen.formatClockTime(ev.startTime, paceElapsedSec).slice(0, 5);
+      pacerText = `<span class="elev-hover-spot">⏱️ ペース試算 ${clockStr} (${Ouen.formatSecondsToTime(paceElapsedSec)})</span>`;
     }
 
     const pinBtn = state.courseHover.pinned && !isSim
@@ -1890,6 +1946,8 @@
     });
 
     renderEventSelector();
+    state.pace.segments = loadPaceSegmentsForEvent(ev);
+    state.pace.selectedSegId = null;
     renderPacerTab();
     renderCourseMapAndList();
     renderElevationSvg(dom.courseElevSvg, ev, false);
@@ -1897,263 +1955,230 @@
   }
 
   // ========================================================
-  // 目標タイム＆関門余裕シミュレーター（仮想ペーサー）
+  // レース前：自分で区間ペースを設定できるシンプルペース試算
   // ========================================================
-  const PACER_STRATEGY_LABELS = {
-    even: 'イーブン',
-    grade: '勾配考慮',
-    negative: 'ネガティブ',
-    positive: '前半貯金'
-  };
-
-  function getDefaultPacerName() {
-    const t = state.pacer.targetTimeSec;
-    const h = Math.floor(t / 3600);
-    const m = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
-    const s = t % 60;
-    const timeLabel = s > 0 ? `${h}:${m}:${String(s).padStart(2, '0')}` : `${h}:${m}`;
-    const stratSuffix = state.pacer.strategy === 'even' ? '' : `・${PACER_STRATEGY_LABELS[state.pacer.strategy] || ''}`;
-    return `ペーサー(${timeLabel}${stratSuffix})`;
+  function getPaceStorageKey(eventId) {
+    return `marathonViewerOSS_paceSegs_v1_${eventId}`;
   }
 
-  function syncPacerInputsFromState() {
-    const t = Math.max(3600, Math.round(state.pacer.targetTimeSec || 14340));
-    const h = Math.floor(t / 3600);
-    const m = Math.floor((t % 3600) / 60);
-    const s = t % 60;
-    if (dom.pacerHours) dom.pacerHours.value = String(h);
-    if (dom.pacerMinutes) dom.pacerMinutes.value = String(m);
-    if (dom.pacerSeconds) dom.pacerSeconds.value = String(s);
-    if (dom.pacerStartLoss) dom.pacerStartLoss.value = String(state.pacer.startLossMin);
-    if (dom.pacerStartLossRange) dom.pacerStartLossRange.value = String(Math.min(30, state.pacer.startLossMin));
-    if (dom.pacerStrategy) dom.pacerStrategy.value = state.pacer.strategy;
-    if (dom.pacerRunnerName && !state.pacer.customName) {
-      dom.pacerRunnerName.placeholder = `例: ${getDefaultPacerName()}`;
+  function buildDefaultPaceSegments(ev, targetTotalSec = 14400) {
+    const totalKm = ev?.distanceKm || 42.195;
+    const avgPaceSec = Math.max(180, Math.round(targetTotalSec / totalKm));
+    const baseMin = Math.floor(avgPaceSec / 60);
+    const baseSec = avgPaceSec % 60;
+
+    const bounds = [0];
+    for (let d = 5; d < totalKm - 0.5; d += 5) {
+      bounds.push(d);
     }
-    document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((btn) => {
-      const val = btn.dataset.presetSec;
-      btn.classList.toggle('active', val !== 'limit' && Number(val) === t);
-    });
+    bounds.push(totalKm);
+
+    const segs = [];
+    for (let i = 0; i < bounds.length - 1; i++) {
+      const startKm = bounds[i];
+      const endKm = bounds[i + 1];
+      segs.push({
+        id: `seg_${i + 1}`,
+        startKm,
+        endKm,
+        paceMin: baseMin,
+        paceSec: baseSec
+      });
+    }
+    return segs;
   }
 
-  function readPacerStateFromInputs() {
-    const h = Math.max(1, Math.min(10, parseInt(dom.pacerHours?.value, 10) || 0));
-    const m = Math.max(0, Math.min(59, parseInt(dom.pacerMinutes?.value, 10) || 0));
-    const s = Math.max(0, Math.min(59, parseInt(dom.pacerSeconds?.value, 10) || 0));
-    state.pacer.targetTimeSec = Math.max(3600, h * 3600 + m * 60 + s);
-    state.pacer.startLossMin = Math.max(0, Math.min(60, parseInt(dom.pacerStartLoss?.value, 10) || 0));
-    if (dom.pacerStartLossRange) {
-      dom.pacerStartLossRange.value = String(Math.min(30, state.pacer.startLossMin));
-    }
-    if (dom.pacerStrategy) {
-      state.pacer.strategy = dom.pacerStrategy.value || 'even';
-    }
-    if (dom.pacerRunnerName) {
-      state.pacer.customName = dom.pacerRunnerName.value.trim();
-      if (!state.pacer.customName) {
-        dom.pacerRunnerName.placeholder = `例: ${getDefaultPacerName()}`;
+  function loadPaceSegmentsForEvent(ev) {
+    if (!ev) return [];
+    try {
+      const saved = localStorage.getItem(getPaceStorageKey(ev.id));
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
       }
+    } catch (e) {}
+    return buildDefaultPaceSegments(ev, state.pace.presetSec || 14400);
+  }
+
+  function savePaceSegmentsForEvent(ev) {
+    if (!ev) return;
+    try {
+      localStorage.setItem(getPaceStorageKey(ev.id), JSON.stringify(state.pace.segments));
+    } catch (e) {}
+  }
+
+  function computePaceTimeAtKm(targetKm) {
+    const segs = state.pace.segments;
+    if (!Array.isArray(segs) || segs.length === 0) return null;
+    let acc = 0;
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      const paceSec = (parseInt(s.paceMin, 10) || 0) * 60 + (parseInt(s.paceSec, 10) || 0);
+      const len = Math.max(0, s.endKm - s.startKm);
+      if (targetKm <= s.startKm) return Math.round(acc);
+      if (targetKm <= s.endKm) {
+        return Math.round(acc + (targetKm - s.startKm) * paceSec);
+      }
+      acc += len * paceSec;
     }
-    document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((btn) => {
-      const val = btn.dataset.presetSec;
-      btn.classList.toggle('active', val !== 'limit' && Number(val) === state.pacer.targetTimeSec);
+    return Math.round(acc);
+  }
+
+  function getSegmentElevBadge(ev, startKm, endKm) {
+    if (!ev || !ev.elevationSummary?.keyPoints?.length) {
+      return { cls: 'flat', text: '±0m' };
+    }
+    const e0 = smoothElevationAtKm(ev, startKm);
+    const e1 = smoothElevationAtKm(ev, endKm);
+    const diff = Math.round(e1 - e0);
+    if (diff >= 20) return { cls: 'steep', text: `🔥 +${diff}m` };
+    if (diff >= 6) return { cls: 'climb', text: `⛰️ +${diff}m` };
+    if (diff <= -6) return { cls: 'down', text: `↘️ ${diff}m` };
+    return { cls: 'flat', text: `🌊 ${diff > 0 ? '+' : ''}${diff}m` };
+  }
+
+  function updatePaceTotalsOnly() {
+    const ev = getCurrentEvent();
+    if (!ev) return;
+    let totalSec = 0;
+    let totalDist = 0;
+    const rows = dom.paceSegmentsList ? dom.paceSegmentsList.querySelectorAll('.pace-seg-row') : [];
+    state.pace.segments.forEach((seg, idx) => {
+      const dist = Math.max(0, seg.endKm - seg.startKm);
+      const paceSec = (parseInt(seg.paceMin, 10) || 0) * 60 + (parseInt(seg.paceSec, 10) || 0);
+      totalSec += dist * paceSec;
+      totalDist += dist;
+      const row = rows[idx];
+      if (row) {
+        const splitEl = row.querySelector('.pace-seg-split-time');
+        if (splitEl) splitEl.textContent = Ouen.formatSecondsToTime(Math.round(totalSec));
+      }
     });
+    const avgPaceSec = totalDist > 0 ? totalSec / totalDist : 0;
+    if (dom.paceTotalDist) dom.paceTotalDist.textContent = String(ev.distanceKm || 42.195);
+    if (dom.paceGoalTime) dom.paceGoalTime.textContent = Ouen.formatSecondsToTime(Math.round(totalSec));
+    if (dom.paceAvgVal) dom.paceAvgVal.textContent = Ouen.formatPace(avgPaceSec);
   }
 
   function renderPacerTab() {
     const ev = getCurrentEvent();
-    if (!ev || !dom.pacerSummaryBanner) return;
-
-    const totalKm = ev.distanceKm || 42.195;
-    const plan = Ouen.buildVirtualPacerPlan({
-      totalKm,
-      targetTimeSec: state.pacer.targetTimeSec,
-      startLossSec: state.pacer.startLossMin * 60,
-      strategy: state.pacer.strategy,
-      elevationKeyPoints: ev.elevationSummary?.keyPoints || null,
-      extraDistancesKm: (ev.gates || []).map((g) => g.distanceKm)
-    });
-    state.pacer.lastPlan = plan;
-
-    const evalRes = Ouen.evaluateGateMargins(ev, plan);
-    const finishClock = Ouen.formatClockTime(ev.startTime, plan.grossFinishSec).slice(0, 5);
-
-    if (dom.pacerEventBadge) {
-      const limitStr = ev.finishDeadline
-        ? ` / 制限 ${ev.finishDeadline}`
-        : (ev.timeLimitMinutes ? ` / 制限 ${Math.floor(ev.timeLimitMinutes / 60)}時間${ev.timeLimitMinutes % 60 ? (ev.timeLimitMinutes % 60) + '分' : ''}` : '');
-      dom.pacerEventBadge.textContent = `${ev.name} (${ev.startTime} スタート${limitStr})`;
+    if (!ev || !dom.paceSegmentsList) return;
+    if (!state.pace.segments || state.pace.segments.length === 0) {
+      state.pace.segments = loadPaceSegmentsForEvent(ev);
     }
 
-    if (dom.pacerAvgPaceBadge) {
-      dom.pacerAvgPaceBadge.textContent = Ouen.formatPace(plan.avgPaceSecPerKm);
-    }
+    let accSec = 0;
+    let accDist = 0;
+    const html = state.pace.segments.map((seg) => {
+      const dist = Math.max(0, seg.endKm - seg.startKm);
+      const paceSec = (parseInt(seg.paceMin, 10) || 0) * 60 + (parseInt(seg.paceSec, 10) || 0);
+      accSec += dist * paceSec;
+      accDist += dist;
+      const badge = getSegmentElevBadge(ev, seg.startKm, seg.endKm);
+      const isSelected = seg.id === state.pace.selectedSegId;
+      const endLabel = Number.isInteger(seg.endKm) ? `${seg.endKm.toFixed(1)}` : `${seg.endKm.toFixed(1)}`;
+      return `
+        <div class="pace-seg-row ${isSelected ? 'selected' : ''}" data-seg-id="${escapeHtml(seg.id)}">
+          <div class="pace-seg-left">
+            <span class="pace-seg-range">${seg.startKm.toFixed(1)}〜${endLabel}km</span>
+            <span class="pace-seg-elev ${badge.cls}">${badge.text}</span>
+          </div>
+          <div class="pace-seg-center">
+            <button type="button" class="pace-stepper-btn" data-step="-10" data-seg-id="${escapeHtml(seg.id)}" title="10秒速く">−</button>
+            <div class="pace-time-box">
+              <input type="number" class="input-pace-min" data-seg-id="${escapeHtml(seg.id)}" min="2" max="15" value="${seg.paceMin}" aria-label="分">
+              <span class="pace-colon">:</span>
+              <input type="number" class="input-pace-sec" data-seg-id="${escapeHtml(seg.id)}" min="0" max="59" step="5" value="${String(seg.paceSec).padStart(2, '0')}" aria-label="秒">
+            </div>
+            <button type="button" class="pace-stepper-btn" data-step="10" data-seg-id="${escapeHtml(seg.id)}" title="10秒遅く">＋</button>
+          </div>
+          <div class="pace-seg-right">
+            <span class="pace-seg-split-label">通過</span>
+            <span class="pace-seg-split-time">${Ouen.formatSecondsToTime(Math.round(accSec))}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
 
-    if (dom.pacerGateBadge) {
-      dom.pacerGateBadge.textContent = evalRes.totalCount > 0
-        ? `${evalRes.passedCount}/${evalRes.totalCount}`
-        : '-';
-    }
+    dom.paceSegmentsList.innerHTML = html;
 
-    // サマリーバナー
-    const statusLabel =
-      evalRes.overallStatus === 'out'
-        ? '⛔ 関門閉鎖に間に合わない区間があります'
-        : evalRes.overallStatus === 'warn'
-          ? '⚠️ 余裕10分未満の関門があります（ペース配分・スタートロス要注意）'
-          : '✅ 全関門を余裕をもって通過見込み';
-    dom.pacerSummaryBanner.className = `pacer-summary-banner status-${evalRes.overallStatus}`;
+    const avgPaceSec = accDist > 0 ? accSec / accDist : 0;
+    if (dom.paceTotalDist) dom.paceTotalDist.textContent = String(ev.distanceKm || 42.195);
+    if (dom.paceGoalTime) dom.paceGoalTime.textContent = Ouen.formatSecondsToTime(Math.round(accSec));
+    if (dom.paceAvgVal) dom.paceAvgVal.textContent = Ouen.formatPace(avgPaceSec);
 
-    const tightText = evalRes.tightestGate
-      ? `最厳関門: ${escapeHtml(evalRes.tightestGate.name)} (${evalRes.tightestGate.distanceKm}km) ${escapeHtml(Ouen.formatSignedDuration(evalRes.tightestGate.marginSec))}`
-      : '';
-    const finMarginText = evalRes.finishMarginSec !== null
-      ? `制限余裕: ${escapeHtml(Ouen.formatSignedDuration(evalRes.finishMarginSec))}`
-      : '';
-
-    dom.pacerSummaryBanner.innerHTML = `
-      <div class="pacer-summary-main">${statusLabel}</div>
-      <div class="pacer-summary-metrics">
-        <span>ネット ${Ouen.formatSecondsToTime(plan.targetTimeSec)}</span>
-        <span>グロス ${Ouen.formatSecondsToTime(plan.grossFinishSec)} (現地 ${finishClock})</span>
-        <span>平均 ${Ouen.formatPace(plan.avgPaceSecPerKm)}</span>
-        ${tightText ? `<span>${tightText}</span>` : ''}
-        ${finMarginText ? `<span>${finMarginText}</span>` : ''}
-      </div>
-    `;
-
-    // 関門余裕テーブル
-    if (dom.pacerGateTable) {
-      if (evalRes.gates.length === 0) {
-        dom.pacerGateTable.innerHTML = '<tbody><tr><td style="color:var(--text-muted);text-align:center;padding:16px;">この大会には関門時刻データが登録されていません。</td></tr></tbody>';
-      } else {
-        const gHead = '<thead><tr><th>距離</th><th style="text-align:left;">関門</th><th>通過予想</th><th>閉鎖</th><th>余裕時間</th><th>判定</th></tr></thead>';
-        const gBody = evalRes.gates.map((g) => {
-          const badgeText = g.status === 'out' ? '⛔ 超過' : g.status === 'warn' ? '⚠️ 注意' : '✅ 余裕';
-          const barPct = g.marginSec === null ? 0 : Math.max(4, Math.min(100, (Math.max(0, g.marginSec) / 3600) * 100));
-          const barColor = g.status === 'out' ? '#dc2626' : g.status === 'warn' ? '#d97706' : '#059669';
-          const locSub = g.location ? `<div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(g.location)}</div>` : '';
-          return `
-            <tr class="pacer-gate-row" data-gate-no="${escapeHtml(g.gateNo)}" data-gate-km="${g.distanceKm}" title="クリックしてコースマップの関門位置を表示">
-              <td><strong>${g.distanceKm}km</strong></td>
-              <td style="text-align:left;"><div>${escapeHtml(g.name)}</div>${locSub}</td>
-              <td><div>${escapeHtml(g.predictedClock.slice(0, 5))}</div><div style="font-size:0.72rem;color:var(--text-muted);">${Ouen.formatSecondsToTime(g.predictedNetSec)}</div></td>
-              <td><strong>${escapeHtml(g.closingTime)}</strong></td>
-              <td>
-                <div style="font-weight:700;color:${barColor};">${escapeHtml(Ouen.formatSignedDuration(g.marginSec))}</div>
-                <div class="pacer-margin-bar-bg"><div class="pacer-margin-bar-fill" style="width:${barPct.toFixed(0)}%;background:${barColor};"></div></div>
-              </td>
-              <td><span class="pacer-status-badge ${g.status}">${badgeText}</span></td>
-            </tr>
-          `;
-        }).join('');
-        dom.pacerGateTable.innerHTML = `${gHead}<tbody>${gBody}</tbody>`;
-
-        dom.pacerGateTable.querySelectorAll('.pacer-gate-row').forEach((row) => {
-          row.addEventListener('click', () => {
-            if (state.courseSim.running) pauseCourseSim();
-            const gateUid = `gate_${row.dataset.gateNo}`;
-            const gateKm = Number(row.dataset.gateKm);
-            const marker = state.maps.courseMarkerById[gateUid];
-            if (marker && state.maps.course) {
-              state.maps.course.setView(marker.getLatLng(), Math.max(state.maps.course.getZoom(), 14), { animate: true });
-              marker.openPopup();
-            } else if (!Number.isNaN(gateKm) && state.maps.course) {
-              const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, gateKm);
-              if (pos) state.maps.course.setView(pos, Math.max(state.maps.course.getZoom(), 14), { animate: true });
-            }
-            if (!Number.isNaN(gateKm)) {
-              state.courseHover.pinned = true;
-              updateCourseHoverAtKm(gateKm, 'pacer');
-            }
-          });
-        });
-      }
-    }
-
-    // 5kmごとの目標スプリットテーブル
-    if (dom.pacerSplitTable) {
-      const cpLabels = {
-        cp5k: '5km', cp10k: '10km', cp15k: '15km', cp20k: '20km', half: '中間点',
-        cp25k: '25km', cp30k: '30km', cp35k: '35km', cp40k: '40km', finish: 'Finish'
-      };
-      const sHead = '<thead><tr><th>地点</th><th>区間ラップ</th><th>ペース</th><th>ネット</th><th>現地時刻</th><th>高低差</th></tr></thead>';
-      const sBody = plan.checkpoints.map((cp) => {
-        const clockStr = Ouen.formatClockTime(ev.startTime, cp.grossSec).slice(0, 5);
-        let elevHtml = '--';
-        if (cp.elevDiffM !== null) {
-          if (cp.elevDiffM > 2) elevHtml = `<span class="elev-diff-up">+${cp.elevDiffM}m</span>`;
-          else if (cp.elevDiffM < -2) elevHtml = `<span class="elev-diff-down">${cp.elevDiffM}m</span>`;
-          else elevHtml = `${cp.elevDiffM >= 0 ? '+' : ''}${cp.elevDiffM}m`;
+    // ステッパー（-10秒 / +10秒）
+    dom.paceSegmentsList.querySelectorAll('.pace-stepper-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const seg = state.pace.segments.find((s) => s.id === btn.dataset.segId);
+        if (!seg) return;
+        const delta = Number(btn.dataset.step) || 0;
+        let cur = (parseInt(seg.paceMin, 10) || 0) * 60 + (parseInt(seg.paceSec, 10) || 0) + delta;
+        cur = Math.max(150, Math.min(900, cur));
+        seg.paceMin = Math.floor(cur / 60);
+        seg.paceSec = cur % 60;
+        savePaceSegmentsForEvent(ev);
+        const row = btn.closest('.pace-seg-row');
+        if (row) {
+          const minInp = row.querySelector('.input-pace-min');
+          const secInp = row.querySelector('.input-pace-sec');
+          if (minInp) minInp.value = String(seg.paceMin);
+          if (secInp) secInp.value = String(seg.paceSec).padStart(2, '0');
         }
-        return `
-          <tr>
-            <td><strong>${cpLabels[cp.key] || `${cp.km}km`}</strong></td>
-            <td>${Ouen.formatSecondsToTime(cp.segSec, false)}</td>
-            <td><strong>${Ouen.formatPace(cp.paceSecPerKm)}</strong></td>
-            <td>${Ouen.formatSecondsToTime(cp.netSec)}</td>
-            <td>${clockStr}</td>
-            <td>${elevHtml}</td>
-          </tr>
-        `;
-      }).join('');
-      dom.pacerSplitTable.innerHTML = `${sHead}<tbody>${sBody}</tbody>`;
-    }
-  }
-
-  function addVirtualPacerToRunners(jumpToReplay) {
-    const ev = getCurrentEvent();
-    if (!ev) return;
-    readPacerStateFromInputs();
-    renderPacerTab();
-
-    const plan = state.pacer.lastPlan;
-    if (!plan) return;
-
-    const name = state.pacer.customName || getDefaultPacerName();
-    const stratLabel = PACER_STRATEGY_LABELS[plan.strategy] || plan.strategy;
-    const note = `仮想ペーサー / 目標ネット ${Ouen.formatSecondsToTime(plan.targetTimeSec)} / ロス${state.pacer.startLossMin}分 / ${stratLabel}`;
-
-    if (jumpToReplay) {
-      const existing = state.runners.find((r) => r.id === 'virtual_pacer_main');
-      if (existing) {
-        existing.name = name;
-        existing.note = note;
-        existing.selected = true;
-        existing.splits = { ...plan.grossSplits };
-      } else {
-        state.runners.push({
-          id: 'virtual_pacer_main',
-          name,
-          bib: 'PACE',
-          color: '#7c3aed',
-          mascot: 'visor',
-          selected: true,
-          note,
-          splits: { ...plan.grossSplits }
-        });
-      }
-      saveRunnersForEvent(ev);
-      refreshDynamicViews();
-      switchTab('replay');
-      resetReplay();
-      startReplay();
-    } else {
-      const color = Ouen.RUNNER_COLORS[state.runners.length % Ouen.RUNNER_COLORS.length];
-      state.runners.push({
-        id: 'virtual_pacer_' + Date.now(),
-        name,
-        bib: 'PACE',
-        color,
-        mascot: 'aero',
-        selected: true,
-        note,
-        splits: { ...plan.grossSplits }
+        document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((b) => b.classList.remove('active'));
+        updatePaceTotalsOnly();
       });
-      saveRunnersForEvent(ev);
-      refreshDynamicViews();
-      alert(`「${name}」を比較ランナーに追加しました。レースリプレイや順位表で比較できます。`);
-    }
+    });
+
+    // 直接入力（分・秒）
+    dom.paceSegmentsList.querySelectorAll('.input-pace-min, .input-pace-sec').forEach((inp) => {
+      inp.addEventListener('click', (e) => e.stopPropagation());
+      inp.addEventListener('input', () => {
+        const seg = state.pace.segments.find((s) => s.id === inp.dataset.segId);
+        if (!seg) return;
+        const row = inp.closest('.pace-seg-row');
+        const m = Math.max(2, Math.min(15, parseInt(row.querySelector('.input-pace-min')?.value, 10) || 0));
+        const s = Math.max(0, Math.min(59, parseInt(row.querySelector('.input-pace-sec')?.value, 10) || 0));
+        seg.paceMin = m;
+        seg.paceSec = s;
+        savePaceSegmentsForEvent(ev);
+        document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((b) => b.classList.remove('active'));
+        updatePaceTotalsOnly();
+      });
+    });
+
+    // 行ホバー・クリックで地図＆高低差グラフへ連動
+    dom.paceSegmentsList.querySelectorAll('.pace-seg-row').forEach((row) => {
+      const seg = state.pace.segments.find((s) => s.id === row.dataset.segId);
+      if (!seg) return;
+      const midKm = (seg.startKm + seg.endKm) / 2;
+      row.addEventListener('mouseenter', () => {
+        if (!state.courseSim.running && !state.courseHover.pinned) {
+          updateCourseHoverAtKm(midKm, 'list');
+        }
+      });
+      row.addEventListener('mouseleave', () => {
+        if (!state.courseSim.running && !state.courseHover.pinned) {
+          clearCourseHover();
+        }
+      });
+      row.addEventListener('click', () => {
+        if (state.courseSim.running) pauseCourseSim();
+        state.pace.selectedSegId = seg.id;
+        dom.paceSegmentsList.querySelectorAll('.pace-seg-row').forEach((r) => {
+          r.classList.toggle('selected', r === row);
+        });
+        state.courseHover.pinned = true;
+        updateCourseHoverAtKm(midKm, 'list');
+        const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, midKm);
+        if (pos && state.maps.course) {
+          state.maps.course.setView(pos, Math.max(state.maps.course.getZoom(), 13), { animate: true });
+        }
+      });
+    });
   }
 
   function refreshDynamicViews() {
@@ -2321,8 +2346,6 @@
     const btnPacerSimCourse = $('btn-pacer-sim-course');
     if (btnPacerSimCourse) {
       btnPacerSimCourse.addEventListener('click', () => {
-        readPacerStateFromInputs();
-        renderPacerTab();
         state.courseSim.km = 0;
         startCourseSim(true);
         if (dom.courseElevSvg) {
@@ -2556,62 +2579,34 @@
       dom.filterKeyword.addEventListener('input', onFilterChanged);
     }
 
-    // 目標タイム＆関門余裕シミュレーター操作
-    const onPacerInputChanged = () => {
-      readPacerStateFromInputs();
-      renderPacerTab();
-      if (state.courseHover.km !== null) {
-        updateCourseHoverAtKm(state.courseHover.km, 'pacer');
-      }
-    };
-
-    [dom.pacerHours, dom.pacerMinutes, dom.pacerSeconds, dom.pacerStartLoss, dom.pacerStrategy, dom.pacerRunnerName]
-      .filter(Boolean)
-      .forEach((el) => el.addEventListener('input', onPacerInputChanged));
-
-    if (dom.pacerStrategy) {
-      dom.pacerStrategy.addEventListener('change', onPacerInputChanged);
-    }
-
-    if (dom.pacerStartLossRange) {
-      dom.pacerStartLossRange.addEventListener('input', () => {
-        if (dom.pacerStartLoss) dom.pacerStartLoss.value = dom.pacerStartLossRange.value;
-        onPacerInputChanged();
-      });
-    }
-
+    // ペース試算：一括目標プリセット & リセット
     document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const val = btn.dataset.presetSec;
-        if (val === 'limit') {
-          const ev = getCurrentEvent();
-          let limitSec = 21600; // default 6h
-          if (ev?.finishDeadline) {
-            const cSec = Ouen.computeGateClosingElapsedSec(ev.startTime, ev.finishDeadline);
-            if (cSec && cSec > 3600) limitSec = cSec;
-          } else if (ev?.timeLimitMinutes) {
-            limitSec = ev.timeLimitMinutes * 60;
-          }
-          const lossSec = state.pacer.startLossMin * 60;
-          state.pacer.targetTimeSec = Math.max(3600, limitSec - lossSec - 300);
-        } else {
-          state.pacer.targetTimeSec = Number(val) || 14340;
-        }
-        syncPacerInputsFromState();
-        if (val === 'limit') {
-          document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((b) => {
-            b.classList.toggle('active', b === btn);
-          });
-        }
+        const ev = getCurrentEvent();
+        const sec = Number(btn.dataset.presetSec) || 14400;
+        state.pace.presetSec = sec;
+        state.pace.segments = buildDefaultPaceSegments(ev, sec);
+        savePaceSegmentsForEvent(ev);
+        document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
         renderPacerTab();
       });
     });
 
-    if (dom.btnPacerReplay) {
-      dom.btnPacerReplay.addEventListener('click', () => addVirtualPacerToRunners(true));
-    }
-    if (dom.btnPacerAdd) {
-      dom.btnPacerAdd.addEventListener('click', () => addVirtualPacerToRunners(false));
+    const btnPaceReset = $('btn-pace-reset');
+    if (btnPaceReset) {
+      btnPaceReset.addEventListener('click', () => {
+        const ev = getCurrentEvent();
+        if (!ev) return;
+        try { localStorage.removeItem(getPaceStorageKey(ev.id)); } catch (e) {}
+        state.pace.presetSec = 14400;
+        state.pace.segments = buildDefaultPaceSegments(ev, 14400);
+        document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.presetSec) === 14400);
+        });
+        renderPacerTab();
+      });
     }
 
     // 初回ガイド・アプリ紹介の表示切替＆クイック導線
@@ -2713,21 +2708,10 @@
     dom.elevHoverReadout = $('elev-hover-readout');
     dom.courseElevSvg = $('course-elev-svg');
 
-    dom.pacerEventBadge = $('pacer-event-badge');
-    dom.pacerHours = $('pacer-hours');
-    dom.pacerMinutes = $('pacer-minutes');
-    dom.pacerSeconds = $('pacer-seconds');
-    dom.pacerStartLoss = $('pacer-start-loss');
-    dom.pacerStartLossRange = $('pacer-start-loss-range');
-    dom.pacerStrategy = $('pacer-strategy');
-    dom.pacerRunnerName = $('pacer-runner-name');
-    dom.btnPacerReplay = $('btn-pacer-replay');
-    dom.btnPacerAdd = $('btn-pacer-add');
-    dom.pacerSummaryBanner = $('pacer-summary-banner');
-    dom.pacerGateBadge = $('pacer-gate-badge');
-    dom.pacerGateTable = $('pacer-gate-table');
-    dom.pacerAvgPaceBadge = $('pacer-avg-pace-badge');
-    dom.pacerSplitTable = $('pacer-split-table');
+    dom.paceTotalDist = $('pace-total-dist');
+    dom.paceGoalTime = $('pace-goal-time');
+    dom.paceAvgVal = $('pace-avg-val');
+    dom.paceSegmentsList = $('pace-segments-list');
 
     dom.btnReplayToggle = $('btn-replay-toggle');
     dom.btnReplayReset = $('btn-replay-reset');
@@ -2746,7 +2730,6 @@
     dom.runnerCards = $('runner-cards');
 
     initMaps();
-    syncPacerInputsFromState();
     bindEvents();
     renderPrefectureFilter();
     renderEventSelector();

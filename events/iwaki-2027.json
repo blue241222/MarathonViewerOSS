@@ -172,38 +172,30 @@
   ],
   "aidStations": [
     {
-      "id": "aid-1",
-      "stationNo": 1,
-      "name": "第1給水所",
+      "id": "aid1",
       "distanceKm": 5.0,
-      "intervalKm": 5.0,
+      "name": "第1給水所",
       "items": [
         "水"
       ],
       "isSpecial": false,
-      "lat": 37.0022,
-      "lng": 140.89273
+      "note": "序盤5km給水"
     },
     {
-      "id": "aid-2",
-      "stationNo": 2,
-      "name": "第2給水所（海ごみゼロ給水所）",
+      "id": "aid2",
       "distanceKm": 9.0,
-      "intervalKm": 4.0,
+      "name": "第2給水所（海ごみゼロ給水所）",
       "items": [
         "水",
         "アクエリアス"
       ],
       "isSpecial": false,
-      "lat": 36.9835,
-      "lng": 140.89724
+      "note": "御代坂〜海岸線へ"
     },
     {
-      "id": "aid-3",
-      "stationNo": 3,
-      "name": "第3給水所（アルプスアルパイン）",
+      "id": "aid3",
       "distanceKm": 13.9,
-      "intervalKm": 4.9,
+      "name": "第3給水所（アルプスアルパイン）",
       "items": [
         "水",
         "スポーツドリンク",
@@ -211,141 +203,127 @@
         "チョコレート"
       ],
       "isSpecial": true,
-      "lat": 36.96593,
-      "lng": 140.93539
+      "note": "江名港折返し手前"
     },
     {
-      "id": "aid-4",
-      "stationNo": 4,
-      "name": "第4給水所（アルプスアルパイン）",
+      "id": "aid4",
       "distanceKm": 19.5,
-      "intervalKm": 5.6,
+      "name": "第4給水所（アルプスアルパイン）",
       "items": [
         "水",
         "スポーツドリンク",
-        "あんぱん"
+        "あんぱん",
+        "クリームパン"
       ],
       "isSpecial": true,
-      "lat": 36.97211,
-      "lng": 140.95704
+      "note": "三崎公園の坂手前・エネルギー補給"
     },
     {
-      "id": "aid-5",
-      "stationNo": 5,
-      "name": "第5給水所",
+      "id": "aid5",
       "distanceKm": 22.4,
-      "intervalKm": 2.9,
+      "name": "第5給水所（三崎公園・マリンタワー付近）",
       "items": [
         "水",
         "スポーツドリンク",
-        "トマト",
-        "いちご"
+        "いわき産ミニトマト（フラガール）",
+        "いちご",
+        "塩分タブレット"
       ],
       "isSpecial": true,
-      "lat": 36.95419,
-      "lng": 140.93711
+      "note": "三崎公園の激坂上・大人気フルーツ＆トマトエイド"
     },
     {
-      "id": "aid-6",
-      "stationNo": 6,
-      "name": "第6給水所（クリナップ／いわき信組）",
+      "id": "aid6",
       "distanceKm": 25.2,
-      "intervalKm": 2.8,
+      "name": "第6給水所（クリナップ／いわき信組・小名浜港）",
       "items": [
         "水",
         "スポーツドリンク",
-        "いわき銘菓・特産品"
+        "フラまん",
+        "一口かすてら",
+        "創作かまぼこ（シーフードケーキ）",
+        "カレーせん貝"
       ],
       "isSpecial": true,
-      "lat": 36.95349,
-      "lng": 140.93631
+      "note": "小名浜港スペシャルエイド・いわき銘菓＆常磐もの"
     },
     {
-      "id": "aid-7",
-      "stationNo": 7,
-      "name": "第7給水所（セキショウグループ）",
+      "id": "aid7",
       "distanceKm": 28.8,
-      "intervalKm": 3.6,
+      "name": "第7給水所（セキショウグループ）",
       "items": [
         "水",
         "スポーツドリンク",
-        "コカ・コーラ"
+        "コカ・コーラ",
+        "梅干し"
       ],
       "isSpecial": true,
-      "lat": 36.94645,
-      "lng": 140.91109
+      "note": "スペシャルドリンク（コカ・コーラ）"
     },
     {
-      "id": "aid-8",
-      "stationNo": 8,
-      "name": "第8給水所",
+      "id": "aid8",
       "distanceKm": 31.0,
-      "intervalKm": 2.2,
+      "name": "第8給水所（いわきサンマリーナ付近）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "バナナ",
+        "塩タブレット"
       ],
       "isSpecial": false,
-      "lat": 36.94764,
-      "lng": 140.90154
+      "note": "30km通過後の補給"
     },
     {
-      "id": "aid-9",
-      "stationNo": 9,
-      "name": "第9給水所",
+      "id": "aid9",
       "distanceKm": 34.5,
-      "intervalKm": 3.5,
+      "name": "第9給水所（日産いわき工場折返し付近）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "いわき銘菓じゃんがら",
+        "どら焼き",
+        "ちびまんじゅう"
       ],
-      "isSpecial": false,
-      "lat": 36.93955,
-      "lng": 140.86928
+      "isSpecial": true,
+      "note": "第2折返し名物・いわき代表銘菓「じゃんがら」登場"
     },
     {
-      "id": "aid-10",
-      "stationNo": 10,
-      "name": "第10給水所",
+      "id": "aid10",
       "distanceKm": 37.9,
-      "intervalKm": 3.4,
+      "name": "第10給水所",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "バナナ",
+        "塩飴"
       ],
       "isSpecial": false,
-      "lat": 36.93912,
-      "lng": 140.86825
+      "note": "ラスト4km手前"
     },
     {
-      "id": "aid-11",
-      "stationNo": 11,
-      "name": "第11給水所（セキショウグループ）",
+      "id": "aid11",
       "distanceKm": 40.2,
-      "intervalKm": 2.3,
+      "name": "第11給水所（セキショウグループ）",
       "items": [
         "水",
         "スポーツドリンク",
         "コカ・コーラ"
       ],
       "isSpecial": true,
-      "lat": 36.94995,
-      "lng": 140.8903
+      "note": "ゴール直前のコカ・コーラ給水"
     },
     {
-      "id": "aid-finish",
-      "stationNo": null,
-      "name": "フィニッシュ給水所",
+      "id": "aid_finish",
       "distanceKm": 42.195,
-      "intervalKm": 1.995,
+      "name": "フィニッシュ（小名浜港アクアマリンパーク）",
       "items": [
         "水",
         "ボディメンテ",
-        "リアルゴールド"
+        "リアルゴールド",
+        "いわき名物つみれ汁"
       ],
       "isSpecial": true,
-      "lat": 36.94298,
-      "lng": 140.90084
+      "note": "完走後ドリンク＆温かい「つみれ汁」のおもてなし"
     }
   ],
   "route": {

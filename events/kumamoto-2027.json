@@ -15,7 +15,7 @@
     "guidelinesUrl": "https://kumamotojyo-marathon.jp/outline.php",
     "guidebookPdfUrl": "https://kumamotojyo-marathon.jp/2026/assets/data/download/guide.pdf?v=1783655925",
     "ouenNaviUrl": "https://v2.ouennavi.jp/teaser/?eid=000000000378273",
-    "gpxNote": "熊本城マラソン2027公式募集要項および2026参加案内PDF（関門・給水・救護一覧）・コースマップに基づく実道路連続座標および国土地理院標高タイルデータを収録（2027版参加案内発行時に最新表を更新）。"
+    "gpxNote": "熊本城マラソン2027公式募集要項および2026公式参加案内・給水＆給食MAP（map_supply.pdf）に基づく全18カ所給水給食・関門・救護所・実道路連続座標および国土地理院標高タイルデータを収録（2027版参加案内発行時に最新表を更新）。"
   },
   "mapConfig": {
     "center": [
@@ -203,245 +203,247 @@
   ],
   "aidStations": [
     {
-      "id": "aid-start",
-      "stationNo": null,
-      "name": "スタート前給水・給食（熊本市役所正面玄関前）",
+      "id": "aid_start",
       "distanceKm": 0.0,
-      "intervalKm": 0.0,
+      "name": "スタート前給水・給食（熊本市役所正面玄関前）",
       "items": [
-        "ミネラルウォーター",
-        "スタート前給食"
-      ],
-      "isSpecial": false,
-      "lat": 32.8029,
-      "lng": 130.7082
-    },
-    {
-      "id": "aid-1",
-      "stationNo": 1,
-      "name": "第1給水所（流通情報会館東）",
-      "distanceKm": 4.8,
-      "intervalKm": 4.8,
-      "items": [
-        "ミネラルウォーター",
-        "ポカリスエット"
-      ],
-      "isSpecial": false,
-      "lat": 32.77836,
-      "lng": 130.70384
-    },
-    {
-      "id": "aid-2",
-      "stationNo": 2,
-      "name": "第2給水所（流通団地南）",
-      "distanceKm": 6.7,
-      "intervalKm": 1.9,
-      "items": [
-        "ミネラルウォーター"
-      ],
-      "isSpecial": false,
-      "lat": 32.76912,
-      "lng": 130.70269
-    },
-    {
-      "id": "aid-3",
-      "stationNo": 3,
-      "name": "第3給水所（蓮台寺橋付近）",
-      "distanceKm": 9.5,
-      "intervalKm": 2.8,
-      "items": [
-        "ミネラルウォーター"
-      ],
-      "isSpecial": false,
-      "lat": 32.77242,
-      "lng": 130.68632
-    },
-    {
-      "id": "aid-4",
-      "stationNo": 4,
-      "name": "第4給水所（南部スポーツセンター西）",
-      "distanceKm": 12.1,
-      "intervalKm": 2.6,
-      "items": [
-        "ミネラルウォーター",
-        "給食"
-      ],
-      "isSpecial": false,
-      "lat": 32.75979,
-      "lng": 130.67607
-    },
-    {
-      "id": "aid-5",
-      "stationNo": 5,
-      "name": "第5給水所（川尻南）",
-      "distanceKm": 15.6,
-      "intervalKm": 3.5,
-      "items": [
-        "ミネラルウォーター",
-        "ポカリスエット",
-        "給食"
-      ],
-      "isSpecial": false,
-      "lat": 32.74244,
-      "lng": 130.68202
-    },
-    {
-      "id": "aid-6",
-      "stationNo": 6,
-      "name": "第6給水所（緑川橋付近）",
-      "distanceKm": 18.9,
-      "intervalKm": 3.3,
-      "items": [
-        "ミネラルウォーター",
-        "ポカリスエット"
-      ],
-      "isSpecial": false,
-      "lat": 32.72118,
-      "lng": 130.67062
-    },
-    {
-      "id": "aid-7",
-      "stationNo": 7,
-      "name": "第7給水所（富合・走潟付近）",
-      "distanceKm": 22.0,
-      "intervalKm": 3.1,
-      "items": [
-        "ミネラルウォーター",
-        "ポカリスエット",
-        "給食"
-      ],
-      "isSpecial": false,
-      "lat": 32.73715,
-      "lng": 130.6525
-    },
-    {
-      "id": "aid-8",
-      "stationNo": 8,
-      "name": "第8給水所（飽田東付近）",
-      "distanceKm": 25.2,
-      "intervalKm": 3.2,
-      "items": [
-        "ミネラルウォーター",
-        "ポカリスエット"
-      ],
-      "isSpecial": false,
-      "lat": 32.75652,
-      "lng": 130.66325
-    },
-    {
-      "id": "aid-petre",
-      "stationNo": null,
-      "name": "ペトレ家のおもてなし給食ブース",
-      "distanceKm": 26.7,
-      "intervalKm": 1.5,
-      "items": [
-        "酸乳飲料ラッキス",
-        "焼き菓子"
+        "水",
+        "ランチパック（チョコレート）",
+        "ランチパック（くりくりマロン）",
+        "塩タブレット"
       ],
       "isSpecial": true,
-      "lat": 32.76386,
-      "lng": 130.66505,
-      "note": "熊本名物のおもてなし特設給食"
+      "note": "スタート前に水分とランチパックでエネルギー補給"
     },
     {
-      "id": "aid-9",
-      "stationNo": 9,
-      "name": "第9給水所（熊本港線復路）",
+      "id": "aid1",
+      "distanceKm": 4.8,
+      "name": "第1給水所（流通情報会館東）",
+      "items": [
+        "ポカリスエット",
+        "水"
+      ],
+      "isSpecial": false,
+      "note": ""
+    },
+    {
+      "id": "aid2",
+      "distanceKm": 6.7,
+      "name": "第2給水所（流通団地南）",
+      "items": [
+        "水",
+        "塩タブレット"
+      ],
+      "isSpecial": false,
+      "note": ""
+    },
+    {
+      "id": "aid3",
+      "distanceKm": 9.5,
+      "name": "第3給水所（蓮台寺橋付近）",
+      "items": [
+        "ポカリスエット",
+        "水"
+      ],
+      "isSpecial": false,
+      "note": ""
+    },
+    {
+      "id": "aid4",
+      "distanceKm": 12.1,
+      "name": "第4給水所（南部スポーツセンター西）",
+      "items": [
+        "水",
+        "ミニトマト（JAやつしろ）",
+        "イチゴ（JAやつしろ）"
+      ],
+      "isSpecial": true,
+      "note": "JAやつしろのイチゴとミニトマトで元気を補給"
+    },
+    {
+      "id": "aid5",
+      "distanceKm": 15.6,
+      "name": "第5給水所（川尻南）",
+      "items": [
+        "ポカリスエット",
+        "水",
+        "北海道チーズ蒸しケーキミニ",
+        "ミニボールドーナツ",
+        "阿蘇ジャージー牛乳ドーナツ棒",
+        "黒糖ドーナツ棒",
+        "塩タブレット",
+        "バナナ"
+      ],
+      "isSpecial": true,
+      "note": "最初の大型給食ポイント・熊本土産定番の黒糖ドーナツ棒が登場"
+    },
+    {
+      "id": "aid6",
+      "distanceKm": 18.9,
+      "name": "第6給水所（緑川橋付近）",
+      "items": [
+        "ポカリスエット",
+        "水",
+        "塩タブレット"
+      ],
+      "isSpecial": false,
+      "note": ""
+    },
+    {
+      "id": "aid7",
+      "distanceKm": 22.0,
+      "name": "第7給水所（富合・走潟付近）",
+      "items": [
+        "ポカリスエット",
+        "水",
+        "おにぎり（JA熊本市）",
+        "ミニトマト（JA熊本市）",
+        "イチゴ（ゆうべに・JA熊本市）",
+        "なすのみそ汁",
+        "なすぜりー",
+        "酪農製品",
+        "みかんジュース",
+        "ミニボールドーナツ",
+        "もっちパン（チョコ&チョコチップ）"
+      ],
+      "isSpecial": true,
+      "note": "JA熊本市の農産物大集結・名物なすぜりー＆おにぎり"
+    },
+    {
+      "id": "aid8",
+      "distanceKm": 25.2,
+      "name": "第8給水所（飽田東付近）",
+      "items": [
+        "ポカリスエット",
+        "水",
+        "三ツ矢サイダー",
+        "阿蘇ジャージー牛乳ドーナツ棒",
+        "黒糖ドーナツ棒",
+        "バナナ",
+        "塩タブレット"
+      ],
+      "isSpecial": true,
+      "note": "三ツ矢サイダー＆ドーナツ棒で後半戦へ"
+    },
+    {
+      "id": "aid_petre",
+      "distanceKm": 26.7,
+      "name": "ペトレ家のおもてなし給食ブース",
+      "items": [
+        "酸乳飲料ラッキス（熊本農業高校）",
+        "シフォンケーキ（熊本農業高校）"
+      ],
+      "isSpecial": true,
+      "note": "金栗四三ゆかりの26.7km地点・熊本農業高校生徒製造のおもてなし"
+    },
+    {
+      "id": "aid9",
       "distanceKm": 28.4,
-      "intervalKm": 1.7,
+      "name": "第9給水所（熊本港線復路）",
       "items": [
-        "ミネラルウォーター"
+        "ポカリスエット",
+        "水",
+        "塩タブレット"
       ],
       "isSpecial": false,
-      "lat": 32.76413,
-      "lng": 130.64997
+      "note": ""
     },
     {
-      "id": "aid-10",
-      "stationNo": 10,
-      "name": "第10給水所（砂原〜並建方面）",
+      "id": "aid10",
       "distanceKm": 30.9,
-      "intervalKm": 2.5,
+      "name": "第10給水所（砂原〜並建方面）",
       "items": [
-        "ミネラルウォーター",
         "ポカリスエット",
-        "給食"
+        "水",
+        "三ツ矢サイダー",
+        "イチゴ（JAやつしろ）",
+        "ランチパック（たまご）",
+        "ランチパック（ツナマヨネーズ）",
+        "ミニボールドーナツ",
+        "阿蘇ジャージー牛乳ドーナツ棒",
+        "黒糖ドーナツ棒",
+        "塩タブレット"
       ],
-      "isSpecial": false,
-      "lat": 32.76464,
-      "lng": 130.664
+      "isSpecial": true,
+      "note": "30km通過後の豪華給食エイド"
     },
     {
-      "id": "aid-11",
-      "stationNo": 11,
-      "name": "第11給水所（蓮台寺手前）",
+      "id": "aid11",
       "distanceKm": 32.4,
-      "intervalKm": 1.5,
+      "name": "第11給水所（蓮台寺手前）",
       "items": [
-        "ミネラルウォーター",
-        "ポカリスエット"
+        "ポカリスエット",
+        "水",
+        "塩タブレット"
       ],
       "isSpecial": false,
-      "lat": 32.76487,
-      "lng": 130.66905
+      "note": ""
     },
     {
-      "id": "aid-12",
-      "stationNo": 12,
-      "name": "第12給水所（平成けやき通り東）",
+      "id": "aid12",
       "distanceKm": 35.4,
-      "intervalKm": 3.0,
+      "name": "第12給水所（平成けやき通り東）",
       "items": [
-        "ミネラルウォーター",
         "ポカリスエット",
-        "給食"
+        "水",
+        "ミニスナックゴールドmini",
+        "ナイススティックmini",
+        "イチゴスペシャルmini",
+        "塩タブレット",
+        "バナナ"
       ],
-      "isSpecial": false,
-      "lat": 32.77125,
-      "lng": 130.69346
+      "isSpecial": true,
+      "note": "山崎製パン人気商品がラインナップ"
     },
     {
-      "id": "aid-13",
-      "stationNo": 13,
-      "name": "第13給水所（大村後公園前）",
+      "id": "aid_tofu",
+      "distanceKm": 36.8,
+      "name": "くまもとのおもてなし（琴平神社・白山通り付近）",
+      "items": [
+        "くまもとのとうふ（熊本県産とうふ）",
+        "NATTO BITS"
+      ],
+      "isSpecial": true,
+      "note": "熊本県産とうふ＆納豆スナックのおもてなし"
+    },
+    {
+      "id": "aid13",
       "distanceKm": 37.9,
-      "intervalKm": 2.5,
+      "name": "第13給水所（大村後公園前）",
       "items": [
-        "ミネラルウォーター",
-        "ポカリスエット"
-      ],
-      "isSpecial": false,
-      "lat": 32.77681,
-      "lng": 130.69766
-    },
-    {
-      "id": "aid-14",
-      "stationNo": 14,
-      "name": "第14給水所（第一高校正門横）",
-      "distanceKm": 40.6,
-      "intervalKm": 2.7,
-      "items": [
-        "ミネラルウォーター",
         "ポカリスエット",
-        "給食"
+        "水",
+        "三ツ矢サイダー",
+        "塩タブレット"
       ],
       "isSpecial": false,
-      "lat": 32.79574,
-      "lng": 130.70224
+      "note": ""
     },
     {
-      "id": "aid-finish",
-      "stationNo": null,
-      "name": "フィニッシュ（二の丸広場ランナーエリア）",
-      "distanceKm": 42.195,
-      "intervalKm": 1.595,
+      "id": "aid14",
+      "distanceKm": 40.6,
+      "name": "第14給水所（第一高校正門横）",
       "items": [
-        "ミネラルウォーター",
+        "ポカリスエット",
+        "水",
+        "イチゴ（JAやつしろ）",
+        "塩タブレット"
+      ],
+      "isSpecial": true,
+      "note": "フィニッシュ目前・熊本城への最後の坂道手前エイド"
+    },
+    {
+      "id": "aid_finish",
+      "distanceKm": 42.195,
+      "name": "フィニッシュ（二の丸広場ランナーエリア）",
+      "items": [
+        "水",
+        "ボディメンテゼリー",
+        "黒糖ドーナツ棒",
         "太平燕（おもてなし給食）"
       ],
       "isSpecial": true,
-      "lat": 32.80571,
-      "lng": 130.70193
+      "note": "完走後の熊本ソウルフード太平燕＆足湯・ケアブース"
     }
   ],
   "medicalPosts": [

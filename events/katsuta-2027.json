@@ -152,124 +152,119 @@
   ],
   "aidStations": [
     {
-      "id": "aid-1",
-      "stationNo": 1,
-      "name": "第1給水所（馬渡下宿）",
+      "id": "aid1",
       "distanceKm": 7.0,
-      "intervalKm": 7.0,
+      "name": "第1給水所（馬渡下宿）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "note": "馬渡下宿付近",
-      "lat": 36.39936,
-      "lng": 140.57552
+      "note": "馬渡下宿付近（公式給食は必要最低限のため補給品携行推奨）"
     },
     {
-      "id": "aid-2",
-      "stationNo": 2,
-      "name": "第2給水所（前渡小）",
+      "id": "aid2",
       "distanceKm": 11.0,
-      "intervalKm": 4.0,
+      "name": "第2給水所（前渡小）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "note": "前渡小・国道245号付近",
-      "lat": 36.42065,
-      "lng": 140.58818
+      "note": "前渡小・国道245号付近"
     },
     {
-      "id": "aid-3",
-      "stationNo": 3,
-      "name": "第3給水所（村松・原子力科学館）",
+      "id": "aid3",
       "distanceKm": 16.0,
-      "intervalKm": 5.0,
+      "name": "第3給水所（村松・原子力科学館）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "note": "原子力科学館付近",
-      "lat": 36.46136,
-      "lng": 140.59733
+      "note": "原子力科学館付近（沿道に私設エイドあり）"
     },
     {
-      "id": "aid-4",
-      "stationNo": 4,
-      "name": "第4給水所（中間点）",
+      "id": "aid4",
       "distanceKm": 21.0,
-      "intervalKm": 5.0,
+      "name": "第4給水所（中間点・東海村舟石川）",
       "items": [
         "水",
-        "スポーツドリンク"
+        "スポーツドリンク",
+        "バナナ"
       ],
       "isSpecial": false,
-      "note": "東海村舟石川付近",
-      "lat": 36.46569,
-      "lng": 140.5524
+      "note": "東海村舟石川付近（中間点）"
     },
     {
-      "id": "aid-5",
-      "stationNo": 5,
-      "name": "第5給水所（高場）",
+      "id": "aid5",
       "distanceKm": 26.0,
-      "intervalKm": 5.0,
+      "name": "第5給水所（高場）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "note": "高場・産業道路付近",
-      "lat": 36.42567,
-      "lng": 140.53632
+      "note": "高場・産業道路付近"
     },
     {
-      "id": "aid-6",
-      "stationNo": 6,
-      "name": "第6給水所（勝田第二工業団地）",
+      "id": "aid_local",
+      "distanceKm": 29.0,
+      "name": "西原自治会周辺（名物沿道私設エイドエリア）",
+      "items": [
+        "干し芋（乾燥いも）",
+        "バナナ",
+        "チョコ",
+        "飴",
+        "温かいお汁"
+      ],
+      "isSpecial": true,
+      "note": "勝田名物の地域住民・自治会による温かい私設エイド（内容は当日変動）"
+    },
+    {
+      "id": "aid6",
       "distanceKm": 31.0,
-      "intervalKm": 5.0,
+      "name": "第6給水所（勝田第二工業団地）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "note": "資源リサイクルセンター付近",
-      "lat": 36.41861,
-      "lng": 140.56354
+      "note": "資源リサイクルセンター付近"
     },
     {
-      "id": "aid-7",
-      "stationNo": 7,
-      "name": "第7給水所（馬渡・昭和通り）",
+      "id": "aid7",
       "distanceKm": 37.0,
-      "intervalKm": 6.0,
+      "name": "第7給水所（馬渡・昭和通り）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "note": "昭和通り合流付近",
-      "lat": 36.40092,
-      "lng": 140.57567
+      "note": "昭和通り合流付近"
     },
     {
-      "id": "aid-8",
-      "stationNo": 8,
-      "name": "第8給水所（消防本部・笹野消防署）",
+      "id": "aid8",
       "distanceKm": 40.0,
-      "intervalKm": 3.0,
+      "name": "第8給水所（消防本部・笹野消防署）",
       "items": [
         "水",
         "スポーツドリンク"
       ],
       "isSpecial": false,
-      "note": "笹野消防署付近",
-      "lat": 36.39568,
-      "lng": 140.54305
+      "note": "笹野消防署付近・最終給水"
+    },
+    {
+      "id": "aid_finish",
+      "distanceKm": 42.195,
+      "name": "フィニッシュ（石川運動ひろば）",
+      "items": [
+        "水",
+        "スポーツドリンク",
+        "完走いも（茨城特産乾燥いも）"
+      ],
+      "isSpecial": true,
+      "note": "勝田全国マラソン名物「完走いも（乾燥いも）」"
     }
   ],
   "route": {

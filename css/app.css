@@ -1119,6 +1119,243 @@ body {
   overflow-y: auto;
 }
 
+.pace-total-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+  border: 1px solid #bfdbfe;
+}
+
+.pace-total-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pace-total-flag {
+  font-size: 1.35rem;
+}
+
+.pace-total-texts {
+  display: flex;
+  flex-direction: column;
+}
+
+.pace-total-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pace-total-time {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.pace-total-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+}
+
+.pace-total-avg-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pace-total-avg-val {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pace-preset-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  align-self: center;
+  margin-right: 2px;
+}
+
+.pace-segments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 330px;
+  overflow-y: auto;
+  padding-right: 2px;
+  margin-bottom: 10px;
+}
+
+.pace-seg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 64px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pace-seg-row:hover,
+.pace-seg-row.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pace-seg-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pace-seg-range {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.pace-seg-elev {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+
+.pace-seg-elev.climb {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.pace-seg-elev.steep {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.pace-seg-elev.down {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.pace-seg-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pace-stepper-btn {
+  appearance: none;
+  width: 24px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.pace-stepper-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.pace-time-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
+.pace-time-box input[type="number"] {
+  width: 30px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 2px 0;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+
+.pace-time-box input[type="number"]::-webkit-inner-spin-button,
+.pace-time-box input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pace-colon {
+  font-weight: 800;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.pace-seg-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+}
+
+.pace-seg-split-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.pace-seg-split-time {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pace-slim-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.pace-footer-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pace-slim-guide {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
 /* コース高低差シミュレーション操作バー */
 .elev-header-left {
   display: flex;
@@ -1688,6 +1925,20 @@ body {
 
   .pacer-compact-row2 {
     grid-template-columns: 1fr;
+  }
+
+  .pace-seg-row {
+    grid-template-columns: minmax(0, 1fr) auto 58px;
+    gap: 5px;
+    padding: 5px 6px;
+  }
+
+  .pace-seg-range {
+    font-size: 0.72rem;
+  }
+
+  .pace-seg-split-time {
+    font-size: 0.72rem;
   }
 
   .nav-tabs {
