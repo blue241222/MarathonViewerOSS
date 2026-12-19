@@ -173,6 +173,288 @@
     return { km: 0, finished: false, finishTime: last.time };
   }
 
+  /**
+   * "HH:MM" または "HH:MM:SS" 形式の現地時刻を 00:00 からの秒数に変換
+   */
+  function parseClockToSeconds(clockStr) {
+    if (!clockStr || typeof clockStr !== 'string') return null;
+    const m = clockStr.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+    if (!m) return null;
+    const hh = Number(m[1]);
+    const mm = Number(m[2]);
+    const ss = m[3] ? Number(m[3]) : 0;
+    if (hh > 29 || mm > 59 || ss > 59) return null;
+    return hh * 3600 + mm * 60 + ss;
+  }
+
+  /**
+   * スタート時刻から関門閉鎖時刻までの経過秒数（グロスタイム基準）を計算
+   */
+  function computeGateClosingElapsedSec(startTimeStr, closingTimeStr) {
+    const startSec = parseClockToSeconds(startTimeStr);
+    const closeSec = parseClockToSeconds(closingTimeStr);
+    if (startSec === null || closeSec === null) return null;
+    let diff = closeSec - startSec;
+    if (diff < -1800) diff += 86400; // 日付跨ぎ補正
+    return diff;
+  }
+
+  /**
+   * 余裕時間（秒）を "+12分30秒" / "-3分05秒" 形式でフォーマット
+   */
+  function formatSignedDuration(sec) {
+    if (sec === null || sec === undefined || Number.isNaN(sec)) return '--';
+    const rounded = Math.round(sec);
+    const sign = rounded >= 0 ? '+' : '-';
+    const abs = Math.abs(rounded);
+    const h = Math.floor(abs / 3600);
+    const m = Math.floor((abs % 3600) / 60);
+    const s = abs % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    if (h > 0) return `${sign}${h}時間${pad(m)}分${pad(s)}秒`;
+    return `${sign}${m}分${pad(s)}秒`;
+  }
+
+  function interpolateElevationFromPoints(pts, km) {
+    if (!Array.isArray(pts) || pts.length === 0) return null;
+    if (km <= pts[0].km) return pts[0].elevationM;
+    const last = pts[pts.length - 1];
+    if (km >= last.km) return last.elevationM;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      if (km >= a.km && km <= b.km) {
+        const span = b.km - a.km;
+        const t = span > 0 ? (km - a.km) / span : 0;
+        return a.elevationM + (b.elevationM - a.elevationM) * t;
+      }
+    }
+    return last.elevationM;
+  }
+
+  /**
+   * 目標タイム・スタートロス・ペース戦略・コース高低差から仮想ペーサーのスプリット計画を生成
+   */
+  function buildVirtualPacerPlan(options) {
+    const opts = options || {};
+    const totalKm = typeof opts.totalKm === 'number' && opts.totalKm > 0 ? opts.totalKm : 42.195;
+    const targetTimeSec = Math.max(3600, Math.round(Number(opts.targetTimeSec) || 14400));
+    const startLossSec = Math.max(0, Math.round(Number(opts.startLossSec) || 0));
+    const strategy = ['even', 'negative', 'positive', 'grade'].includes(opts.strategy) ? opts.strategy : 'even';
+    const elevPts = Array.isArray(opts.elevationKeyPoints) && opts.elevationKeyPoints.length >= 2
+      ? opts.elevationKeyPoints.slice().sort((a, b) => a.km - b.km)
+      : null;
+
+    // 距離グリッドを作成（0.5km刻み＋全計測地点＋任意指定距離）
+    const distSet = new Set([0, totalKm]);
+    for (let d = 0.5; d < totalKm; d += 0.5) distSet.add(Number(d.toFixed(4)));
+    CHECKPOINT_ORDER.forEach((k) => {
+      const dk = k === 'finish' ? totalKm : CHECKPOINT_DISTANCES[k];
+      if (dk > 0 && dk <= totalKm) distSet.add(Number(dk.toFixed(4)));
+    });
+    if (Array.isArray(opts.extraDistancesKm)) {
+      opts.extraDistancesKm.forEach((d) => {
+        if (typeof d === 'number' && !Number.isNaN(d) && d > 0 && d < totalKm) {
+          distSet.add(Number(d.toFixed(4)));
+        }
+      });
+    }
+    const grid = Array.from(distSet).sort((a, b) => a - b);
+
+    // 各微小区間の相対ペース重みを計算
+    const segWeighted = [];
+    let totalWeighted = 0;
+    for (let i = 0; i < grid.length - 1; i++) {
+      const d0 = grid[i];
+      const d1 = grid[i + 1];
+      const len = d1 - d0;
+      const mid = (d0 + d1) / 2;
+      const frac = totalKm > 0 ? mid / totalKm : 0;
+      let weight = 1.0;
+
+      if (strategy === 'negative') {
+        // 前半やや抑え(+3.5%) -> 後半ビルドアップ(-3.5%)
+        weight = 1.035 - 0.07 * frac;
+      } else if (strategy === 'positive') {
+        // 前半やや速め(-3.0%) -> 後半粘り(+3.0%)
+        weight = 0.97 + 0.06 * frac;
+      } else if (strategy === 'grade' && elevPts) {
+        const e0 = interpolateElevationFromPoints(elevPts, d0);
+        const e1 = interpolateElevationFromPoints(elevPts, d1);
+        if (e0 !== null && e1 !== null && len > 0) {
+          const grade = (e1 - e0) / (len * 1000);
+          if (grade >= 0) {
+            weight = Math.min(1.45, 1.0 + grade * 5.0);
+          } else {
+            weight = Math.max(0.86, 1.0 + grade * 2.2);
+          }
+        }
+      }
+
+      const wLen = len * weight;
+      segWeighted.push({ d0, d1, wLen });
+      totalWeighted += wLen;
+    }
+
+    // 累積ネットタイム配列を構築（合計が正確に targetTimeSec に一致）
+    const profile = [{ km: 0, netSec: 0 }];
+    let accNet = 0;
+    for (let i = 0; i < segWeighted.length; i++) {
+      const seg = segWeighted[i];
+      const dt = totalWeighted > 0 ? (seg.wLen / totalWeighted) * targetTimeSec : 0;
+      accNet += dt;
+      profile.push({
+        km: seg.d1,
+        netSec: i === segWeighted.length - 1 ? targetTimeSec : accNet
+      });
+    }
+
+    function netTimeAtKm(targetKm) {
+      if (targetKm <= 0) return 0;
+      if (targetKm >= totalKm) return targetTimeSec;
+      for (let i = 0; i < profile.length - 1; i++) {
+        const a = profile[i];
+        const b = profile[i + 1];
+        if (targetKm >= a.km && targetKm <= b.km) {
+          const span = b.km - a.km;
+          const r = span > 0 ? (targetKm - a.km) / span : 0;
+          return a.netSec + (b.netSec - a.netSec) * r;
+        }
+      }
+      return targetTimeSec;
+    }
+
+    const netSplits = {};
+    const grossSplits = {};
+    const checkpoints = [];
+    let prevKm = 0;
+    let prevNet = 0;
+    let prevElev = elevPts ? interpolateElevationFromPoints(elevPts, 0) : null;
+
+    CHECKPOINT_ORDER.forEach((k) => {
+      const km = k === 'finish' ? totalKm : CHECKPOINT_DISTANCES[k];
+      if (km > totalKm + 1e-6) return;
+      const netSec = Math.round(netTimeAtKm(km));
+      const grossSec = startLossSec + netSec;
+      netSplits[k] = netSec;
+      grossSplits[k] = grossSec;
+
+      if (k !== 'start') {
+        const segKm = km - prevKm;
+        const segSec = netSec - prevNet;
+        const curElev = elevPts ? interpolateElevationFromPoints(elevPts, km) : null;
+        const elevDiff = curElev !== null && prevElev !== null ? Math.round(curElev - prevElev) : null;
+        checkpoints.push({
+          key: k,
+          km,
+          segKm,
+          segSec,
+          paceSecPerKm: segKm > 0 ? segSec / segKm : 0,
+          netSec,
+          grossSec,
+          elevDiffM: elevDiff
+        });
+        prevKm = km;
+        prevNet = netSec;
+        prevElev = curElev;
+      }
+    });
+
+    return {
+      totalKm,
+      targetTimeSec,
+      startLossSec,
+      grossFinishSec: startLossSec + targetTimeSec,
+      strategy,
+      avgPaceSecPerKm: targetTimeSec / totalKm,
+      netSplits,
+      grossSplits,
+      checkpoints,
+      netTimeAtKm,
+      grossTimeAtKm: (km) => startLossSec + netTimeAtKm(km)
+    };
+  }
+
+  /**
+   * 仮想ペーサー計画に対して各関門およびフィニッシュ制限の余裕時間を評価
+   */
+  function evaluateGateMargins(ev, pacerPlan) {
+    if (!ev || !pacerPlan) {
+      return { gates: [], overallStatus: 'safe', tightestGate: null, passedCount: 0, totalCount: 0, finishMarginSec: null };
+    }
+    const startTime = ev.startTime || '09:00';
+    const rawGates = Array.isArray(ev.gates) ? ev.gates : [];
+    const results = rawGates
+      .filter((g) => typeof g.distanceKm === 'number' && g.closingTime)
+      .map((g) => {
+        const closingElapsedSec = computeGateClosingElapsedSec(startTime, g.closingTime);
+        const predictedNetSec = Math.round(pacerPlan.netTimeAtKm(g.distanceKm));
+        const predictedGrossSec = Math.round(pacerPlan.grossTimeAtKm(g.distanceKm));
+        const marginSec = closingElapsedSec !== null ? closingElapsedSec - predictedGrossSec : null;
+        let status = 'safe';
+        if (marginSec !== null) {
+          if (marginSec < 0) status = 'out';
+          else if (marginSec < 600) status = 'warn';
+        }
+        return {
+          gateNo: g.gateNo,
+          name: g.name || `第${g.gateNo}関門`,
+          location: g.location || '',
+          distanceKm: g.distanceKm,
+          closingTime: g.closingTime,
+          closingElapsedSec,
+          predictedNetSec,
+          predictedGrossSec,
+          predictedClock: formatClockTime(startTime, predictedGrossSec),
+          marginSec,
+          status
+        };
+      })
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+
+    let tightestGate = null;
+    let passedCount = 0;
+    let hasOut = false;
+    let hasWarn = false;
+
+    results.forEach((g) => {
+      if (g.marginSec !== null) {
+        if (g.marginSec >= 0) passedCount += 1;
+        if (!tightestGate || g.marginSec < tightestGate.marginSec) {
+          tightestGate = g;
+        }
+      }
+      if (g.status === 'out') hasOut = true;
+      else if (g.status === 'warn') hasWarn = true;
+    });
+
+    let finishDeadlineElapsedSec = null;
+    if (ev.finishDeadline) {
+      finishDeadlineElapsedSec = computeGateClosingElapsedSec(startTime, ev.finishDeadline);
+    } else if (typeof ev.timeLimitMinutes === 'number' && ev.timeLimitMinutes > 0) {
+      finishDeadlineElapsedSec = ev.timeLimitMinutes * 60;
+    }
+    const finishMarginSec = finishDeadlineElapsedSec !== null
+      ? finishDeadlineElapsedSec - pacerPlan.grossFinishSec
+      : null;
+
+    if (finishMarginSec !== null) {
+      if (finishMarginSec < 0) hasOut = true;
+      else if (finishMarginSec < 600) hasWarn = true;
+    }
+
+    const overallStatus = hasOut ? 'out' : (hasWarn ? 'warn' : 'safe');
+    return {
+      gates: results,
+      overallStatus,
+      tightestGate,
+      passedCount,
+      totalCount: results.length,
+      finishDeadlineElapsedSec,
+      finishMarginSec
+    };
+  }
+
   window.MarathonOuenHelper = {
     RUNNER_COLORS,
     CHECKPOINT_ORDER,
@@ -181,7 +463,12 @@
     formatSecondsToTime,
     formatPace,
     formatClockTime,
+    parseClockToSeconds,
+    computeGateClosingElapsedSec,
+    formatSignedDuration,
     parseOuenNaviText,
-    getRunnerDistanceAtTime
+    getRunnerDistanceAtTime,
+    buildVirtualPacerPlan,
+    evaluateGateMargins
   };
 })(window);

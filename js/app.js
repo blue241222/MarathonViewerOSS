@@ -106,6 +106,7 @@
       courseRouteLayer: null,
       courseMarkersLayer: null,
       courseMarkerById: {},
+      courseHoverMarker: null,
       replay: null,
       replayTileLayer: null,
       replayRouteLayer: null,
@@ -113,6 +114,20 @@
       replayRunnerMarkers: {},
       routeBounds: null,
       centerFallback: null
+    },
+    courseHover: {
+      km: null,
+      pinned: false,
+      routePts: [],
+      spots: [],
+      svgMeta: null
+    },
+    pacer: {
+      targetTimeSec: 14340, // 3:59:00 (サブ4)
+      startLossMin: 0,
+      strategy: 'even',
+      customName: '',
+      lastPlan: null
     }
   };
 
@@ -320,6 +335,14 @@
     }
 
     // 地図ルート描画（course-map & replay-map 両方）
+    state.courseHover.routePts = routePts;
+    state.courseHover.pinned = false;
+    state.courseHover.km = null;
+    if (state.maps.course && state.maps.courseHoverMarker) {
+      state.maps.course.removeLayer(state.maps.courseHoverMarker);
+      state.maps.courseHoverMarker = null;
+    }
+
     if (state.maps.course && state.maps.replay) {
       state.maps.courseRouteLayer.clearLayers();
       state.maps.replayRouteLayer.clearLayers();
@@ -334,6 +357,30 @@
         };
         const poly1 = L.polyline(latlngs, lineOpts).addTo(state.maps.courseRouteLayer);
         L.polyline(latlngs, lineOpts).addTo(state.maps.replayRouteLayer);
+
+        // 地図 ⇔ 高低差グラフ ホバー連動用の広め透明ヒットライン
+        const hitPoly = L.polyline(latlngs, {
+          color: '#2563eb',
+          weight: 24,
+          opacity: 0,
+          interactive: true
+        }).addTo(state.maps.courseRouteLayer);
+
+        hitPoly.on('mousemove', (e) => {
+          if (state.courseHover.pinned) return;
+          const nearest = Geo.findNearestKmOnRoute(state.courseHover.routePts, e.latlng.lat, e.latlng.lng);
+          if (nearest) updateCourseHoverAtKm(nearest.km, 'map');
+        });
+        hitPoly.on('mouseout', () => {
+          if (!state.courseHover.pinned) clearCourseHover();
+        });
+        hitPoly.on('click', (e) => {
+          const nearest = Geo.findNearestKmOnRoute(state.courseHover.routePts, e.latlng.lat, e.latlng.lng);
+          if (nearest) {
+            state.courseHover.pinned = true;
+            updateCourseHoverAtKm(nearest.km, 'map');
+          }
+        });
 
         // Start / Goal マーカー
         const startIcon = L.divIcon({
@@ -368,6 +415,7 @@
 
     // スポット抽出＆フィルタリング
     const allSpots = buildUnifiedSpots(ev);
+    state.courseHover.spots = allSpots;
     const filtered = state.spotFilter === 'all'
       ? allSpots
       : allSpots.filter((s) => s.type === state.spotFilter);
@@ -402,6 +450,14 @@
         const marker = L.marker([sp.lat, sp.lng], { icon: markerIcon })
           .bindPopup(popupHtml)
           .addTo(state.maps.courseMarkersLayer);
+        if (typeof sp.distanceKm === 'number') {
+          marker.on('mouseover', () => {
+            if (!state.courseHover.pinned) updateCourseHoverAtKm(sp.distanceKm, 'marker');
+          });
+          marker.on('mouseout', () => {
+            if (!state.courseHover.pinned) clearCourseHover();
+          });
+        }
         state.maps.courseMarkerById[sp.uid] = marker;
       });
     }
@@ -424,11 +480,24 @@
     }).join('');
 
     dom.spotList.querySelectorAll('.spot-item').forEach((el) => {
+      const spotObj = filtered.find((s) => s.uid === el.dataset.uid);
+      el.addEventListener('mouseenter', () => {
+        if (!state.courseHover.pinned && spotObj && typeof spotObj.distanceKm === 'number') {
+          updateCourseHoverAtKm(spotObj.distanceKm, 'list');
+        }
+      });
+      el.addEventListener('mouseleave', () => {
+        if (!state.courseHover.pinned) clearCourseHover();
+      });
       el.addEventListener('click', () => {
         const marker = state.maps.courseMarkerById[el.dataset.uid];
         if (marker && state.maps.course) {
           state.maps.course.setView(marker.getLatLng(), Math.max(state.maps.course.getZoom(), 14), { animate: true });
           marker.openPopup();
+        }
+        if (spotObj && typeof spotObj.distanceKm === 'number') {
+          state.courseHover.pinned = true;
+          updateCourseHoverAtKm(spotObj.distanceKm, 'list');
         }
       });
     });
@@ -547,7 +616,7 @@
     v.ready = true;
     const eleY = (e) => groundY - (Math.max(0, e - baseEle) / v.maxEle) * (groundY - terrainTopY);
 
-    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;">`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto;">`;
     svg += `
       <defs>
         <linearGradient id="mvSky" x1="0" y1="0" x2="0" y2="1">
@@ -818,6 +887,29 @@
       });
     }
 
+    let spotTicksSvg = '';
+    if (!withRunners) {
+      (ev.aidStations || []).forEach((a) => {
+        if (typeof a.distanceKm !== 'number' || a.distanceKm > totalKm) return;
+        const ax = xOf(a.distanceKm).toFixed(1);
+        spotTicksSvg += `<line x1="${ax}" y1="${padT + plotH - 5}" x2="${ax}" y2="${padT + plotH}" stroke="#0284c7" stroke-width="1.8" opacity="0.7"/>`;
+      });
+      (ev.gates || []).forEach((g) => {
+        if (typeof g.distanceKm !== 'number' || g.distanceKm > totalKm) return;
+        const gx = xOf(g.distanceKm).toFixed(1);
+        const gy = yOf(getElevationAtKm(ev, g.distanceKm)).toFixed(1);
+        spotTicksSvg += `<circle cx="${gx}" cy="${gy}" r="3" fill="#dc2626" stroke="#ffffff" stroke-width="1" opacity="0.85"/>`;
+      });
+    }
+
+    const hoverOverlaySvg = !withRunners
+      ? `
+        <line id="elev-hover-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="4,3" style="display:none;pointer-events:none;"/>
+        <circle id="elev-hover-dot" cx="${padL}" cy="${padT + plotH}" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" style="display:none;pointer-events:none;"/>
+        <rect class="elev-hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>
+      `
+      : '';
+
     targetEl.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
         <defs>
@@ -831,9 +923,172 @@
         <text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" fill="#64748b" font-size="10">${Math.round(minE)}m</text>
         <polygon points="${areaPoints}" fill="url(#elevFill-${targetEl.id})" />
         <polyline points="${polyPoints}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" />
+        ${spotTicksSvg}
         ${runnerSvg}
+        ${hoverOverlaySvg}
       </svg>
     `;
+
+    if (!withRunners && targetEl === dom.courseElevSvg) {
+      state.courseHover.svgMeta = { padL, plotW, padT, plotH, minE, spanE, totalKm, W, H };
+      const svgEl = targetEl.querySelector('svg');
+      const hitEl = targetEl.querySelector('.elev-hit-area');
+      const clientXToKm = (clientX) => {
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width) return 0;
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        const clampedX = Math.max(padL, Math.min(padL + plotW, svgX));
+        return ((clampedX - padL) / plotW) * totalKm;
+      };
+
+      if (svgEl && hitEl) {
+        hitEl.addEventListener('pointermove', (e) => {
+          if (state.courseHover.pinned && e.pointerType !== 'touch') return;
+          updateCourseHoverAtKm(clientXToKm(e.clientX), 'elev');
+        });
+        hitEl.addEventListener('pointerleave', () => {
+          if (!state.courseHover.pinned) clearCourseHover();
+        });
+        hitEl.addEventListener('click', (e) => {
+          const km = clientXToKm(e.clientX);
+          state.courseHover.pinned = true;
+          updateCourseHoverAtKm(km, 'elev');
+          const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, km);
+          if (pos && state.maps.course) {
+            state.maps.course.panTo(pos, { animate: true });
+          }
+        });
+      }
+      resetCourseHoverReadout();
+    }
+  }
+
+  function resetCourseHoverReadout() {
+    if (!dom.elevHoverReadout) return;
+    dom.elevHoverReadout.innerHTML =
+      '<span class="elev-hover-hint">💡 グラフや地図上のコース・地点にカーソルを合わせる（タップする）と距離・標高・勾配・最寄り地点が連動します</span>';
+  }
+
+  function clearCourseHover() {
+    state.courseHover.km = null;
+    state.courseHover.pinned = false;
+    const lineEl = $('elev-hover-line');
+    const dotEl = $('elev-hover-dot');
+    if (lineEl) lineEl.style.display = 'none';
+    if (dotEl) dotEl.style.display = 'none';
+    if (state.maps.course && state.maps.courseHoverMarker) {
+      state.maps.course.removeLayer(state.maps.courseHoverMarker);
+      state.maps.courseHoverMarker = null;
+    }
+    resetCourseHoverReadout();
+  }
+
+  function updateCourseHoverAtKm(rawKm, source) {
+    const ev = getCurrentEvent();
+    const meta = state.courseHover.svgMeta;
+    if (!ev || !meta) return;
+
+    const totalKm = meta.totalKm || ev.distanceKm || 42.195;
+    const km = Math.max(0, Math.min(totalKm, Number(rawKm) || 0));
+    state.courseHover.km = km;
+
+    const elev = smoothElevationAtKm(ev, km);
+    const dPrev = Math.max(0, km - 0.15);
+    const dNext = Math.min(totalKm, km + 0.15);
+    const slopePct = dNext > dPrev
+      ? ((smoothElevationAtKm(ev, dNext) - smoothElevationAtKm(ev, dPrev)) / ((dNext - dPrev) * 1000)) * 100
+      : 0;
+    const sCol = slopeColor(slopePct);
+    const slopeLabel = slopePct > 3 ? '激坂' : slopePct > 1.2 ? '登り' : slopePct < -1.2 ? '下り' : '平坦';
+
+    // 1. 高低差SVGクロスヘア更新
+    const lineEl = $('elev-hover-line');
+    const dotEl = $('elev-hover-dot');
+    const sx = meta.padL + (km / totalKm) * meta.plotW;
+    const sy = meta.padT + meta.plotH - ((elev - meta.minE) / (meta.spanE || 20)) * meta.plotH;
+    const clampedSy = Math.max(meta.padT, Math.min(meta.padT + meta.plotH, sy));
+    if (lineEl) {
+      lineEl.setAttribute('x1', sx.toFixed(1));
+      lineEl.setAttribute('x2', sx.toFixed(1));
+      lineEl.style.display = '';
+    }
+    if (dotEl) {
+      dotEl.setAttribute('cx', sx.toFixed(1));
+      dotEl.setAttribute('cy', clampedSy.toFixed(1));
+      dotEl.setAttribute('fill', sCol);
+      dotEl.style.display = '';
+    }
+
+    // 2. 地図上の連動マーカー更新
+    if (state.maps.course && typeof L !== 'undefined') {
+      const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, km);
+      if (pos) {
+        const iconHtml = `
+          <div class="course-hover-pin">
+            <div class="course-hover-dot" style="background:${sCol};"></div>
+            <div class="course-hover-label">${km.toFixed(1)}km · ${elev.toFixed(0)}m</div>
+          </div>
+        `;
+        const icon = L.divIcon({
+          className: 'custom-div-icon',
+          html: iconHtml,
+          iconSize: [96, 38],
+          iconAnchor: [48, 8]
+        });
+        if (!state.maps.courseHoverMarker) {
+          state.maps.courseHoverMarker = L.marker(pos, {
+            icon,
+            interactive: false,
+            zIndexOffset: 900
+          }).addTo(state.maps.course);
+        } else {
+          state.maps.courseHoverMarker.setLatLng(pos);
+          state.maps.courseHoverMarker.setIcon(icon);
+        }
+      }
+    }
+
+    // 3. 最寄りスポット＆仮想ペーサー通過予想を読み出しバーへ表示
+    let nearestSpot = null;
+    let nearestDist = Infinity;
+    (state.courseHover.spots || []).forEach((sp) => {
+      if (typeof sp.distanceKm !== 'number') return;
+      const diff = Math.abs(sp.distanceKm - km);
+      if (diff < nearestDist) {
+        nearestDist = diff;
+        nearestSpot = sp;
+      }
+    });
+
+    const spotText = nearestSpot && nearestDist <= 1.5
+      ? `<span class="elev-hover-spot">最寄り: ${nearestSpot.icon} ${escapeHtml(nearestSpot.name)} (${nearestSpot.distanceKm}km${nearestSpot.closingTime ? ' / 閉鎖' + escapeHtml(nearestSpot.closingTime) : ''})</span>`
+      : '';
+
+    let pacerText = '';
+    if (state.pacer.lastPlan && typeof state.pacer.lastPlan.grossTimeAtKm === 'function') {
+      const grossSec = Math.round(state.pacer.lastPlan.grossTimeAtKm(km));
+      const clockStr = Ouen.formatClockTime(ev.startTime, grossSec).slice(0, 5);
+      pacerText = `<span class="elev-hover-spot">⏱️ ペーサー予想 ${clockStr} (${Ouen.formatSecondsToTime(Math.round(state.pacer.lastPlan.netTimeAtKm(km)))})</span>`;
+    }
+
+    const pinBtn = state.courseHover.pinned
+      ? '<button type="button" id="btn-unpin-hover" class="elev-hover-unpin">✕ 固定解除</button>'
+      : '';
+
+    if (dom.elevHoverReadout) {
+      dom.elevHoverReadout.innerHTML = `
+        <span class="elev-hover-pill">📍 ${km.toFixed(1)} km</span>
+        <span class="elev-hover-pill">⛰️ ${elev.toFixed(1)} m</span>
+        <span class="elev-hover-grade" style="background:${sCol};">${slopeLabel} ${slopePct >= 0 ? '+' : ''}${slopePct.toFixed(1)}%</span>
+        ${spotText}
+        ${pacerText}
+        ${pinBtn}
+      `;
+      const unpinEl = $('btn-unpin-hover');
+      if (unpinEl) {
+        unpinEl.addEventListener('click', () => clearCourseHover());
+      }
+    }
   }
 
   // ========================================================
@@ -1164,7 +1419,7 @@
       let bestPace = Infinity;
       selected.forEach((r) => {
         const curT = r.splits?.[k];
-        const prevT = prevKey === 'start' ? 0 : r.splits?.[prevKey];
+        const prevT = prevKey === 'start' ? (typeof r.splits?.start === 'number' ? r.splits.start : 0) : r.splits?.[prevKey];
         if (typeof curT === 'number' && typeof prevT === 'number' && segDist > 0) {
           const pace = (curT - prevT) / segDist;
           if (pace < bestPace) bestPace = pace;
@@ -1178,7 +1433,7 @@
       const tds = cps.map((k, idx) => {
         const prevKey = idx === 0 ? 'start' : cps[idx - 1];
         const curT = r.splits?.[k];
-        const prevT = prevKey === 'start' ? 0 : r.splits?.[prevKey];
+        const prevT = prevKey === 'start' ? (typeof r.splits?.start === 'number' ? r.splits.start : 0) : r.splits?.[prevKey];
         if (typeof curT !== 'number') return '<td>--</td>';
 
         const segDist = distOf(k) - distOf(prevKey);
@@ -1503,9 +1758,269 @@
     });
 
     renderEventSelector();
+    renderPacerTab();
     renderCourseMapAndList();
     renderElevationSvg(dom.courseElevSvg, ev, false);
     refreshDynamicViews();
+  }
+
+  // ========================================================
+  // 目標タイム＆関門余裕シミュレーター（仮想ペーサー）
+  // ========================================================
+  const PACER_STRATEGY_LABELS = {
+    even: 'イーブン',
+    grade: '勾配考慮',
+    negative: 'ネガティブ',
+    positive: '前半貯金'
+  };
+
+  function getDefaultPacerName() {
+    const t = state.pacer.targetTimeSec;
+    const h = Math.floor(t / 3600);
+    const m = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+    const s = t % 60;
+    const timeLabel = s > 0 ? `${h}:${m}:${String(s).padStart(2, '0')}` : `${h}:${m}`;
+    const stratSuffix = state.pacer.strategy === 'even' ? '' : `・${PACER_STRATEGY_LABELS[state.pacer.strategy] || ''}`;
+    return `ペーサー(${timeLabel}${stratSuffix})`;
+  }
+
+  function syncPacerInputsFromState() {
+    const t = Math.max(3600, Math.round(state.pacer.targetTimeSec || 14340));
+    const h = Math.floor(t / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const s = t % 60;
+    if (dom.pacerHours) dom.pacerHours.value = String(h);
+    if (dom.pacerMinutes) dom.pacerMinutes.value = String(m);
+    if (dom.pacerSeconds) dom.pacerSeconds.value = String(s);
+    if (dom.pacerStartLoss) dom.pacerStartLoss.value = String(state.pacer.startLossMin);
+    if (dom.pacerStartLossRange) dom.pacerStartLossRange.value = String(Math.min(30, state.pacer.startLossMin));
+    if (dom.pacerStrategy) dom.pacerStrategy.value = state.pacer.strategy;
+    if (dom.pacerRunnerName && !state.pacer.customName) {
+      dom.pacerRunnerName.placeholder = `例: ${getDefaultPacerName()}`;
+    }
+    document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((btn) => {
+      const val = btn.dataset.presetSec;
+      btn.classList.toggle('active', val !== 'limit' && Number(val) === t);
+    });
+  }
+
+  function readPacerStateFromInputs() {
+    const h = Math.max(1, Math.min(10, parseInt(dom.pacerHours?.value, 10) || 0));
+    const m = Math.max(0, Math.min(59, parseInt(dom.pacerMinutes?.value, 10) || 0));
+    const s = Math.max(0, Math.min(59, parseInt(dom.pacerSeconds?.value, 10) || 0));
+    state.pacer.targetTimeSec = Math.max(3600, h * 3600 + m * 60 + s);
+    state.pacer.startLossMin = Math.max(0, Math.min(60, parseInt(dom.pacerStartLoss?.value, 10) || 0));
+    if (dom.pacerStartLossRange) {
+      dom.pacerStartLossRange.value = String(Math.min(30, state.pacer.startLossMin));
+    }
+    if (dom.pacerStrategy) {
+      state.pacer.strategy = dom.pacerStrategy.value || 'even';
+    }
+    if (dom.pacerRunnerName) {
+      state.pacer.customName = dom.pacerRunnerName.value.trim();
+      if (!state.pacer.customName) {
+        dom.pacerRunnerName.placeholder = `例: ${getDefaultPacerName()}`;
+      }
+    }
+    document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((btn) => {
+      const val = btn.dataset.presetSec;
+      btn.classList.toggle('active', val !== 'limit' && Number(val) === state.pacer.targetTimeSec);
+    });
+  }
+
+  function renderPacerTab() {
+    const ev = getCurrentEvent();
+    if (!ev || !dom.pacerSummaryBanner) return;
+
+    const totalKm = ev.distanceKm || 42.195;
+    const plan = Ouen.buildVirtualPacerPlan({
+      totalKm,
+      targetTimeSec: state.pacer.targetTimeSec,
+      startLossSec: state.pacer.startLossMin * 60,
+      strategy: state.pacer.strategy,
+      elevationKeyPoints: ev.elevationSummary?.keyPoints || null,
+      extraDistancesKm: (ev.gates || []).map((g) => g.distanceKm)
+    });
+    state.pacer.lastPlan = plan;
+
+    const evalRes = Ouen.evaluateGateMargins(ev, plan);
+    const finishClock = Ouen.formatClockTime(ev.startTime, plan.grossFinishSec).slice(0, 5);
+
+    if (dom.pacerEventBadge) {
+      const limitStr = ev.finishDeadline
+        ? ` / 制限 ${ev.finishDeadline}`
+        : (ev.timeLimitMinutes ? ` / 制限 ${Math.floor(ev.timeLimitMinutes / 60)}時間${ev.timeLimitMinutes % 60 ? (ev.timeLimitMinutes % 60) + '分' : ''}` : '');
+      dom.pacerEventBadge.textContent = `${ev.name} (${ev.startTime} スタート${limitStr})`;
+    }
+
+    if (dom.pacerAvgPaceBadge) {
+      dom.pacerAvgPaceBadge.textContent = `平均 ${Ouen.formatPace(plan.avgPaceSecPerKm)} / ${PACER_STRATEGY_LABELS[plan.strategy] || plan.strategy}`;
+    }
+
+    if (dom.pacerGateBadge) {
+      dom.pacerGateBadge.textContent = evalRes.totalCount > 0
+        ? `${evalRes.passedCount}/${evalRes.totalCount} 関門クリア`
+        : '関門データなし';
+    }
+
+    // サマリーバナー
+    const statusLabel =
+      evalRes.overallStatus === 'out'
+        ? '⛔ 関門閉鎖に間に合わない区間があります'
+        : evalRes.overallStatus === 'warn'
+          ? '⚠️ 余裕10分未満の関門があります（ペース配分・スタートロス要注意）'
+          : '✅ 全関門を余裕をもって通過見込み';
+    dom.pacerSummaryBanner.className = `pacer-summary-banner status-${evalRes.overallStatus}`;
+
+    const tightText = evalRes.tightestGate
+      ? `最厳関門: ${escapeHtml(evalRes.tightestGate.name)} (${evalRes.tightestGate.distanceKm}km) ${escapeHtml(Ouen.formatSignedDuration(evalRes.tightestGate.marginSec))}`
+      : '';
+    const finMarginText = evalRes.finishMarginSec !== null
+      ? `制限余裕: ${escapeHtml(Ouen.formatSignedDuration(evalRes.finishMarginSec))}`
+      : '';
+
+    dom.pacerSummaryBanner.innerHTML = `
+      <div class="pacer-summary-main">${statusLabel}</div>
+      <div class="pacer-summary-metrics">
+        <span>ネット ${Ouen.formatSecondsToTime(plan.targetTimeSec)}</span>
+        <span>グロス ${Ouen.formatSecondsToTime(plan.grossFinishSec)} (現地 ${finishClock})</span>
+        <span>平均 ${Ouen.formatPace(plan.avgPaceSecPerKm)}</span>
+        ${tightText ? `<span>${tightText}</span>` : ''}
+        ${finMarginText ? `<span>${finMarginText}</span>` : ''}
+      </div>
+    `;
+
+    // 関門余裕テーブル
+    if (dom.pacerGateTable) {
+      if (evalRes.gates.length === 0) {
+        dom.pacerGateTable.innerHTML = '<tbody><tr><td style="color:var(--text-muted);text-align:center;padding:16px;">この大会には関門時刻データが登録されていません。</td></tr></tbody>';
+      } else {
+        const gHead = '<thead><tr><th>距離</th><th style="text-align:left;">関門</th><th>通過予想</th><th>閉鎖</th><th>余裕時間</th><th>判定</th></tr></thead>';
+        const gBody = evalRes.gates.map((g) => {
+          const badgeText = g.status === 'out' ? '⛔ 超過' : g.status === 'warn' ? '⚠️ 注意' : '✅ 余裕';
+          const barPct = g.marginSec === null ? 0 : Math.max(4, Math.min(100, (Math.max(0, g.marginSec) / 3600) * 100));
+          const barColor = g.status === 'out' ? '#dc2626' : g.status === 'warn' ? '#d97706' : '#059669';
+          const locSub = g.location ? `<div style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(g.location)}</div>` : '';
+          return `
+            <tr class="pacer-gate-row" data-gate-no="${escapeHtml(g.gateNo)}" data-gate-km="${g.distanceKm}" title="クリックしてコースマップの関門位置を表示">
+              <td><strong>${g.distanceKm}km</strong></td>
+              <td style="text-align:left;"><div>${escapeHtml(g.name)}</div>${locSub}</td>
+              <td><div>${escapeHtml(g.predictedClock.slice(0, 5))}</div><div style="font-size:0.72rem;color:var(--text-muted);">${Ouen.formatSecondsToTime(g.predictedNetSec)}</div></td>
+              <td><strong>${escapeHtml(g.closingTime)}</strong></td>
+              <td>
+                <div style="font-weight:700;color:${barColor};">${escapeHtml(Ouen.formatSignedDuration(g.marginSec))}</div>
+                <div class="pacer-margin-bar-bg"><div class="pacer-margin-bar-fill" style="width:${barPct.toFixed(0)}%;background:${barColor};"></div></div>
+              </td>
+              <td><span class="pacer-status-badge ${g.status}">${badgeText}</span></td>
+            </tr>
+          `;
+        }).join('');
+        dom.pacerGateTable.innerHTML = `${gHead}<tbody>${gBody}</tbody>`;
+
+        dom.pacerGateTable.querySelectorAll('.pacer-gate-row').forEach((row) => {
+          row.addEventListener('click', () => {
+            const gateUid = `gate_${row.dataset.gateNo}`;
+            const gateKm = Number(row.dataset.gateKm);
+            switchTab('map');
+            setTimeout(() => {
+              const marker = state.maps.courseMarkerById[gateUid];
+              if (marker && state.maps.course) {
+                state.maps.course.setView(marker.getLatLng(), Math.max(state.maps.course.getZoom(), 14), { animate: true });
+                marker.openPopup();
+              }
+              if (!Number.isNaN(gateKm)) {
+                state.courseHover.pinned = true;
+                updateCourseHoverAtKm(gateKm, 'pacer');
+              }
+            }, 120);
+          });
+        });
+      }
+    }
+
+    // 5kmごとの目標スプリットテーブル
+    if (dom.pacerSplitTable) {
+      const cpLabels = {
+        cp5k: '5km', cp10k: '10km', cp15k: '15km', cp20k: '20km', half: '中間点',
+        cp25k: '25km', cp30k: '30km', cp35k: '35km', cp40k: '40km', finish: 'Finish'
+      };
+      const sHead = '<thead><tr><th>地点</th><th>区間ラップ</th><th>ペース</th><th>ネット</th><th>現地時刻</th><th>高低差</th></tr></thead>';
+      const sBody = plan.checkpoints.map((cp) => {
+        const clockStr = Ouen.formatClockTime(ev.startTime, cp.grossSec).slice(0, 5);
+        let elevHtml = '--';
+        if (cp.elevDiffM !== null) {
+          if (cp.elevDiffM > 2) elevHtml = `<span class="elev-diff-up">+${cp.elevDiffM}m</span>`;
+          else if (cp.elevDiffM < -2) elevHtml = `<span class="elev-diff-down">${cp.elevDiffM}m</span>`;
+          else elevHtml = `${cp.elevDiffM >= 0 ? '+' : ''}${cp.elevDiffM}m`;
+        }
+        return `
+          <tr>
+            <td><strong>${cpLabels[cp.key] || `${cp.km}km`}</strong></td>
+            <td>${Ouen.formatSecondsToTime(cp.segSec, false)}</td>
+            <td><strong>${Ouen.formatPace(cp.paceSecPerKm)}</strong></td>
+            <td>${Ouen.formatSecondsToTime(cp.netSec)}</td>
+            <td>${clockStr}</td>
+            <td>${elevHtml}</td>
+          </tr>
+        `;
+      }).join('');
+      dom.pacerSplitTable.innerHTML = `${sHead}<tbody>${sBody}</tbody>`;
+    }
+  }
+
+  function addVirtualPacerToRunners(jumpToReplay) {
+    const ev = getCurrentEvent();
+    if (!ev) return;
+    readPacerStateFromInputs();
+    renderPacerTab();
+
+    const plan = state.pacer.lastPlan;
+    if (!plan) return;
+
+    const name = state.pacer.customName || getDefaultPacerName();
+    const stratLabel = PACER_STRATEGY_LABELS[plan.strategy] || plan.strategy;
+    const note = `仮想ペーサー / 目標ネット ${Ouen.formatSecondsToTime(plan.targetTimeSec)} / ロス${state.pacer.startLossMin}分 / ${stratLabel}`;
+
+    if (jumpToReplay) {
+      const existing = state.runners.find((r) => r.id === 'virtual_pacer_main');
+      if (existing) {
+        existing.name = name;
+        existing.note = note;
+        existing.selected = true;
+        existing.splits = { ...plan.grossSplits };
+      } else {
+        state.runners.push({
+          id: 'virtual_pacer_main',
+          name,
+          bib: 'PACE',
+          color: '#7c3aed',
+          mascot: 'visor',
+          selected: true,
+          note,
+          splits: { ...plan.grossSplits }
+        });
+      }
+      saveRunnersForEvent(ev);
+      refreshDynamicViews();
+      switchTab('replay');
+      resetReplay();
+      startReplay();
+    } else {
+      const color = Ouen.RUNNER_COLORS[state.runners.length % Ouen.RUNNER_COLORS.length];
+      state.runners.push({
+        id: 'virtual_pacer_' + Date.now(),
+        name,
+        bib: 'PACE',
+        color,
+        mascot: 'aero',
+        selected: true,
+        note,
+        splits: { ...plan.grossSplits }
+      });
+      saveRunnersForEvent(ev);
+      refreshDynamicViews();
+      alert(`「${name}」を比較ランナーに追加しました。レースリプレイや順位表で比較できます。`);
+    }
   }
 
   function refreshDynamicViews() {
@@ -1799,6 +2314,64 @@
     if (dom.filterKeyword) {
       dom.filterKeyword.addEventListener('input', onFilterChanged);
     }
+
+    // 目標タイム＆関門余裕シミュレーター操作
+    const onPacerInputChanged = () => {
+      readPacerStateFromInputs();
+      renderPacerTab();
+      if (state.courseHover.km !== null) {
+        updateCourseHoverAtKm(state.courseHover.km, 'pacer');
+      }
+    };
+
+    [dom.pacerHours, dom.pacerMinutes, dom.pacerSeconds, dom.pacerStartLoss, dom.pacerStrategy, dom.pacerRunnerName]
+      .filter(Boolean)
+      .forEach((el) => el.addEventListener('input', onPacerInputChanged));
+
+    if (dom.pacerStrategy) {
+      dom.pacerStrategy.addEventListener('change', onPacerInputChanged);
+    }
+
+    if (dom.pacerStartLossRange) {
+      dom.pacerStartLossRange.addEventListener('input', () => {
+        if (dom.pacerStartLoss) dom.pacerStartLoss.value = dom.pacerStartLossRange.value;
+        onPacerInputChanged();
+      });
+    }
+
+    document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.presetSec;
+        if (val === 'limit') {
+          const ev = getCurrentEvent();
+          let limitSec = 21600; // default 6h
+          if (ev?.finishDeadline) {
+            const cSec = Ouen.computeGateClosingElapsedSec(ev.startTime, ev.finishDeadline);
+            if (cSec && cSec > 3600) limitSec = cSec;
+          } else if (ev?.timeLimitMinutes) {
+            limitSec = ev.timeLimitMinutes * 60;
+          }
+          const lossSec = state.pacer.startLossMin * 60;
+          state.pacer.targetTimeSec = Math.max(3600, limitSec - lossSec - 300);
+        } else {
+          state.pacer.targetTimeSec = Number(val) || 14340;
+        }
+        syncPacerInputsFromState();
+        if (val === 'limit') {
+          document.querySelectorAll('#pacer-preset-buttons .chip-btn').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+        }
+        renderPacerTab();
+      });
+    });
+
+    if (dom.btnPacerReplay) {
+      dom.btnPacerReplay.addEventListener('click', () => addVirtualPacerToRunners(true));
+    }
+    if (dom.btnPacerAdd) {
+      dom.btnPacerAdd.addEventListener('click', () => addVirtualPacerToRunners(false));
+    }
   }
 
   function init() {
@@ -1811,7 +2384,24 @@
     dom.spotCountBadge = $('spot-count-badge');
     dom.spotList = $('spot-list');
     dom.elevSummaryText = $('elev-summary-text');
+    dom.elevHoverReadout = $('elev-hover-readout');
     dom.courseElevSvg = $('course-elev-svg');
+
+    dom.pacerEventBadge = $('pacer-event-badge');
+    dom.pacerHours = $('pacer-hours');
+    dom.pacerMinutes = $('pacer-minutes');
+    dom.pacerSeconds = $('pacer-seconds');
+    dom.pacerStartLoss = $('pacer-start-loss');
+    dom.pacerStartLossRange = $('pacer-start-loss-range');
+    dom.pacerStrategy = $('pacer-strategy');
+    dom.pacerRunnerName = $('pacer-runner-name');
+    dom.btnPacerReplay = $('btn-pacer-replay');
+    dom.btnPacerAdd = $('btn-pacer-add');
+    dom.pacerSummaryBanner = $('pacer-summary-banner');
+    dom.pacerGateBadge = $('pacer-gate-badge');
+    dom.pacerGateTable = $('pacer-gate-table');
+    dom.pacerAvgPaceBadge = $('pacer-avg-pace-badge');
+    dom.pacerSplitTable = $('pacer-split-table');
 
     dom.btnReplayToggle = $('btn-replay-toggle');
     dom.btnReplayReset = $('btn-replay-reset');
@@ -1830,6 +2420,7 @@
     dom.runnerCards = $('runner-cards');
 
     initMaps();
+    syncPacerInputsFromState();
     bindEvents();
     renderPrefectureFilter();
     renderEventSelector();

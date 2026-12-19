@@ -6,7 +6,7 @@
   <title>MarathonViewerOSS | 汎用マラソンコース・エイド・リプレイビューア</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/leaflet.css">
-  <link rel="stylesheet" href="css/app.css?v=2">
+  <link rel="stylesheet" href="css/app.css?v=3">
 </head>
 <body>
   <header class="app-header">
@@ -32,6 +32,7 @@
     <nav class="nav-tabs-wrap" aria-label="表示切替">
       <div class="nav-tabs" role="tablist">
         <button type="button" class="tab-btn active" data-tab="map" role="tab" aria-selected="true">🗺️ コース＆エイド</button>
+        <button type="button" class="tab-btn" data-tab="pacer" role="tab" aria-selected="false">⏱️ ペース＆関門</button>
         <button type="button" class="tab-btn" data-tab="replay" role="tab" aria-selected="false">🏁 レースリプレイ</button>
         <button type="button" class="tab-btn" data-tab="stats" role="tab" aria-selected="false">📈 順位＆ラップ表</button>
         <button type="button" class="tab-btn" data-tab="runners" role="tab" aria-selected="false">👥 ランナー＆DB手順</button>
@@ -75,7 +76,98 @@
           <h2 class="card-title">⛰️ コース高低差プロファイル</h2>
           <span id="elev-summary-text" class="meta-chip"></span>
         </div>
-        <div id="course-elev-svg" class="elev-svg-wrap"></div>
+        <div id="elev-hover-readout" class="elev-hover-readout">
+          <span class="elev-hover-hint">💡 グラフや地図上のコース・地点にカーソルを合わせる（タップする）と距離・標高・勾配・最寄り地点が連動します</span>
+        </div>
+        <div id="course-elev-svg" class="elev-svg-wrap elev-interactive"></div>
+      </div>
+    </section>
+
+    <!-- Tab 1.5: 目標タイム＆関門余裕シミュレーター（仮想ペーサー） -->
+    <section id="tab-pacer" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⏱️ 目標タイム＆関門余裕シミュレーター（仮想ペーサー）</h2>
+          <span id="pacer-event-badge" class="meta-chip"></span>
+        </div>
+
+        <div class="pacer-preset-bar" id="pacer-preset-buttons" aria-label="目標タイムプリセット">
+          <button type="button" class="chip-btn" data-preset-sec="10740">サブ3 (2:59)</button>
+          <button type="button" class="chip-btn" data-preset-sec="12540">サブ3.5 (3:29)</button>
+          <button type="button" class="chip-btn active" data-preset-sec="14340">サブ4 (3:59)</button>
+          <button type="button" class="chip-btn" data-preset-sec="16140">サブ4.5 (4:29)</button>
+          <button type="button" class="chip-btn" data-preset-sec="17940">サブ5 (4:59)</button>
+          <button type="button" class="chip-btn" data-preset-sec="limit">完走ギリギリ (制限-5分)</button>
+        </div>
+
+        <div class="pacer-controls-grid">
+          <div class="form-field">
+            <label>目標タイム（ネット）</label>
+            <div class="pacer-time-inputs">
+              <input type="number" id="pacer-hours" min="1" max="10" value="3" aria-label="目標時間">
+              <span>時間</span>
+              <input type="number" id="pacer-minutes" min="0" max="59" value="59" aria-label="目標分">
+              <span>分</span>
+              <input type="number" id="pacer-seconds" min="0" max="59" value="0" aria-label="目標秒">
+              <span>秒</span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="pacer-start-loss">スタートロス（号砲→スタート線）</label>
+            <div class="pacer-loss-wrap">
+              <input type="range" id="pacer-start-loss-range" min="0" max="30" value="0" step="1" aria-label="スタートロス分スライダー">
+              <div class="pacer-loss-num">
+                <input type="number" id="pacer-start-loss" min="0" max="60" value="0" aria-label="スタートロス分">
+                <span>分</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="pacer-strategy">ペース配分戦略</label>
+            <select id="pacer-strategy">
+              <option value="even">イーブンペース（均等）</option>
+              <option value="grade">勾配考慮（坂道に自動配分）</option>
+              <option value="negative">ネガティブ（前半抑え・後半上げ）</option>
+              <option value="positive">前半貯金（前半速め・後半粘り）</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="pacer-runner-name">仮想ペーサー表示名</label>
+            <input type="text" id="pacer-runner-name" placeholder="例: 仮想ペーサー(サブ4)">
+          </div>
+        </div>
+
+        <div class="pacer-actions">
+          <button type="button" id="btn-pacer-replay" class="btn btn-primary">🏃 仮想ペーサーでリプレイ並走</button>
+          <button type="button" id="btn-pacer-add" class="btn btn-accent">＋ 比較ランナーとして追加</button>
+        </div>
+
+        <div id="pacer-summary-banner" class="pacer-summary-banner"></div>
+      </div>
+
+      <div class="pacer-results-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🚧 関門余裕シミュレーション</h2>
+            <span id="pacer-gate-badge" class="meta-chip"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table pacer-table" id="pacer-gate-table"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📊 5kmごとの目標スプリット＆ラップ</h2>
+            <span id="pacer-avg-pace-badge" class="meta-chip"></span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table pacer-table" id="pacer-split-table"></table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -283,10 +375,10 @@ Finish 03:51:40"></textarea>
   </footer>
 
   <script src="js/leaflet.js"></script>
-  <script src="dist/events_index.js?v=2"></script>
-  <script src="js/gpx-parser.js"></script>
-  <script src="js/ouen-parser.js"></script>
+  <script src="dist/events_index.js?v=3"></script>
+  <script src="js/gpx-parser.js?v=2"></script>
+  <script src="js/ouen-parser.js?v=2"></script>
   <script src="js/mascots.js?v=2"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

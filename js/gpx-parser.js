@@ -150,10 +150,65 @@
     return [last.lat, last.lng];
   }
 
+  /**
+   * 地図上の任意座標 (lat, lng) からコースルート上の最近傍地点 (km, lat, lng, distKm) を算出
+   */
+  function findNearestKmOnRoute(routePts, lat, lng) {
+    if (!routePts || routePts.length === 0) return null;
+    if (typeof lat !== 'number' || typeof lng !== 'number' || Number.isNaN(lat) || Number.isNaN(lng)) return null;
+    if (routePts.length === 1) {
+      const p = routePts[0];
+      return { km: p.km, lat: p.lat, lng: p.lng, distKm: haversineKm(lat, lng, p.lat, p.lng) };
+    }
+
+    const cosLat = Math.cos((lat * Math.PI) / 180) || 1;
+    let bestSq = Infinity;
+    let bestKm = routePts[0].km;
+    let bestLat = routePts[0].lat;
+    let bestLng = routePts[0].lng;
+
+    for (let i = 0; i < routePts.length - 1; i++) {
+      const a = routePts[i];
+      const b = routePts[i + 1];
+      const ax = a.lng * cosLat;
+      const ay = a.lat;
+      const bx = b.lng * cosLat;
+      const by = b.lat;
+      const px = lng * cosLat;
+      const py = lat;
+
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+      let t = lenSq > 0 ? ((px - ax) * dx + (py - ay) * dy) / lenSq : 0;
+      if (t < 0) t = 0;
+      else if (t > 1) t = 1;
+
+      const projX = ax + dx * t;
+      const projY = ay + dy * t;
+      const dSq = (px - projX) * (px - projX) + (py - projY) * (py - projY);
+
+      if (dSq < bestSq) {
+        bestSq = dSq;
+        bestLat = a.lat + (b.lat - a.lat) * t;
+        bestLng = a.lng + (b.lng - a.lng) * t;
+        bestKm = a.km + (b.km - a.km) * t;
+      }
+    }
+
+    return {
+      km: bestKm,
+      lat: bestLat,
+      lng: bestLng,
+      distKm: haversineKm(lat, lng, bestLat, bestLng)
+    };
+  }
+
   window.MarathonGeoHelper = {
     haversineKm,
     parseGPX,
     getRoutePointsFromEvent,
-    interpolateLatLngAtKm
+    interpolateLatLngAtKm,
+    findNearestKmOnRoute
   };
 })(window);

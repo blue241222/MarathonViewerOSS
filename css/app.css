@@ -909,11 +909,286 @@ body {
   display: none;
 }
 
+/* 高低差グラフ ⇔ 地図ホバー連動 */
+.elev-hover-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 32px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.elev-hover-hint {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.elev-hover-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.elev-hover-grade {
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.elev-hover-spot {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.elev-hover-unpin {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.elev-interactive svg {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.course-hover-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.course-hover-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35), 0 2px 6px rgba(15, 23, 42, 0.35);
+}
+
+.course-hover-label {
+  margin-top: 3px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+}
+
+/* 目標タイム＆関門余裕シミュレーター（仮想ペーサー） */
+.pacer-preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.pacer-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pacer-controls-grid .form-field {
+  margin-bottom: 0;
+}
+
+.pacer-time-inputs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pacer-time-inputs input[type="number"] {
+  width: 60px;
+  text-align: center;
+  padding: 7px 6px;
+}
+
+.pacer-time-inputs span,
+.pacer-loss-num span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pacer-loss-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pacer-loss-wrap input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--primary);
+}
+
+.pacer-loss-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pacer-loss-num input[type="number"] {
+  width: 58px;
+  text-align: center;
+  padding: 6px;
+}
+
+.pacer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pacer-summary-banner {
+  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pacer-summary-banner.status-safe {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.pacer-summary-banner.status-warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.pacer-summary-banner.status-out {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.pacer-summary-main {
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.pacer-summary-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.pacer-results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.pacer-results-grid > .card {
+  min-width: 0;
+}
+
+.pacer-table th,
+.pacer-table td {
+  font-size: 0.8rem;
+  padding: 7px 8px;
+}
+
+.pacer-gate-row {
+  cursor: pointer;
+}
+
+.pacer-gate-row:hover {
+  background: var(--primary-soft);
+}
+
+.pacer-status-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pacer-status-badge.safe {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pacer-status-badge.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pacer-status-badge.out {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.pacer-margin-bar-bg {
+  width: 100%;
+  min-width: 64px;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.pacer-margin-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.elev-diff-up {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.elev-diff-down {
+  color: #0284c7;
+  font-weight: 700;
+}
+
 /* レスポンシブ（スマホ 375px〜390px 基準） */
 @media (max-width: 900px) {
   .map-layout,
-  .replay-grid {
-    grid-template-columns: 1fr;
+  .replay-grid,
+  .pacer-results-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .map-box {

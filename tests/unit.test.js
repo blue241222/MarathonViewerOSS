@@ -113,3 +113,98 @@ test('Mascot: resolves runner styles, legacy IDs, and renders articulated figure
   const fin = Mascot.renderRunningMascotSvg('cap', '#2563eb', 38, 0, 'finish');
   assert.ok(fin.includes('<svg') && fin.includes('#2563eb'));
 });
+
+test('Ouen: parseClockToSeconds, computeGateClosingElapsedSec, formatSignedDuration', () => {
+  assert.equal(Ouen.parseClockToSeconds('09:00'), 9 * 3600);
+  assert.equal(Ouen.parseClockToSeconds('15:30:15'), 15 * 3600 + 30 * 60 + 15);
+  assert.equal(Ouen.parseClockToSeconds('bad'), null);
+  assert.equal(Ouen.computeGateClosingElapsedSec('09:00', '11:30'), 9000);
+  assert.equal(Ouen.formatSignedDuration(750), '+12分30秒');
+  assert.equal(Ouen.formatSignedDuration(-185), '-3分05秒');
+  assert.equal(Ouen.formatSignedDuration(3665), '+1時間01分05秒');
+});
+
+test('Ouen: buildVirtualPacerPlan supports even, negative, positive, and grade strategies', () => {
+  const even = Ouen.buildVirtualPacerPlan({
+    targetTimeSec: 14400,
+    startLossSec: 300,
+    strategy: 'even',
+    totalKm: 42.195
+  });
+  assert.equal(even.netSplits.finish, 14400);
+  assert.equal(even.grossSplits.start, 300);
+  assert.equal(even.grossSplits.finish, 14700);
+  assert.ok(Math.abs(even.netSplits.half - 7200) <= 2);
+
+  const neg = Ouen.buildVirtualPacerPlan({
+    targetTimeSec: 14400,
+    startLossSec: 0,
+    strategy: 'negative',
+    totalKm: 42.195
+  });
+  assert.equal(neg.netSplits.finish, 14400);
+  assert.ok(neg.netSplits.half > 7200, 'negative split first half should be slower than halfway');
+
+  const pos = Ouen.buildVirtualPacerPlan({
+    targetTimeSec: 14400,
+    startLossSec: 0,
+    strategy: 'positive',
+    totalKm: 42.195
+  });
+  assert.equal(pos.netSplits.finish, 14400);
+  assert.ok(pos.netSplits.half < 7200, 'positive split first half should be faster than halfway');
+
+  const grade = Ouen.buildVirtualPacerPlan({
+    targetTimeSec: 14400,
+    startLossSec: 0,
+    strategy: 'grade',
+    totalKm: 42.195,
+    elevationKeyPoints: [
+      { km: 0, elevationM: 0 },
+      { km: 20, elevationM: 600 },
+      { km: 42.195, elevationM: 0 }
+    ]
+  });
+  assert.equal(grade.netSplits.finish, 14400);
+  // 0-20km uphill should take significantly longer than 20-42.195km downhill
+  assert.ok(grade.netSplits.cp20k > 7500);
+});
+
+test('Ouen: evaluateGateMargins classifies safe, warn, and out gates accurately', () => {
+  const ev = {
+    startTime: '09:00',
+    finishDeadline: '15:00',
+    distanceKm: 42.195,
+    gates: [
+      { gateNo: 1, name: '第1関門', location: '10km地点', distanceKm: 10, closingTime: '10:30' },
+      { gateNo: 2, name: '第2関門', location: '20km地点', distanceKm: 20, closingTime: '11:30' },
+      { gateNo: 3, name: '第3関門', location: '30km地点', distanceKm: 30, closingTime: '12:20' }
+    ]
+  };
+  // 5h net + 10m loss = 5h10m gross (pace ~7:06/km -> 10km=71m+10m=81m[10:21, +9m warn], 20km=142m+10m=152m[11:32, -2m out], 30km=213m+10m=223m[12:43, -23m out])
+  const plan = Ouen.buildVirtualPacerPlan({ targetTimeSec: 18000, startLossSec: 600, strategy: 'even' });
+  const res = Ouen.evaluateGateMargins(ev, plan);
+  assert.equal(res.overallStatus, 'out');
+  assert.equal(res.totalCount, 3);
+  assert.equal(res.passedCount, 1);
+  assert.equal(res.gates[0].status, 'warn');
+  assert.equal(res.gates[1].status, 'out');
+  assert.equal(res.tightestGate.gateNo, 3);
+  assert.ok(res.finishMarginSec > 0);
+});
+
+test('Geo: findNearestKmOnRoute projects arbitrary coordinates onto course segments', () => {
+  const pts = [
+    { lat: 35.0, lng: 135.0, km: 0 },
+    { lat: 35.0, lng: 135.1, km: 10 },
+    { lat: 35.1, lng: 135.1, km: 20 }
+  ];
+  const mid = Geo.findNearestKmOnRoute(pts, 35.002, 135.05);
+  assert.ok(mid !== null);
+  assert.ok(Math.abs(mid.km - 5) < 0.05);
+  assert.ok(mid.distKm < 0.3);
+
+  const leg2 = Geo.findNearestKmOnRoute(pts, 35.05, 135.101);
+  assert.ok(Math.abs(leg2.km - 15) < 0.05);
+  assert.equal(Geo.findNearestKmOnRoute([], 35.0, 135.0), null);
+});
