@@ -68,7 +68,16 @@ def main():
             )
             page.fill("#filter-keyword", "")
 
-            # 4. ランナー＆DB手順タブ -> 応援naviテキスト貼付取込
+            # 3.5. レース前画面：右パネル切替（エイド ⇄ ペース＆関門試算）＋高低差シミュレーション再生確認
+            page.click("#side-tab-pacer")
+            page.wait_for_selector("#pacer-gate-table tbody tr", timeout=5000)
+            page.click("#side-tab-spots")
+            page.click("#btn-course-sim-toggle")
+            page.wait_for_timeout(250)
+            page.click("#btn-course-sim-toggle")
+
+            # 4. レース後モードへ切替 -> チームデータ取込 -> 応援naviテキスト貼付取込
+            page.click("#phase-btn-post")
             page.click("button[data-tab='runners']")
             before_count = page.locator("#runner-cards .runner-card").count()
             page.click("#btn-open-ouen-modal")
@@ -78,19 +87,19 @@ def main():
             after_count = page.locator("#runner-cards .runner-card").count()
             assert after_count == before_count + 1, f"ランナー追加失敗: {before_count} -> {after_count}"
 
-            # 5. レースリプレイタブ -> 再生・停止・順位バーチャート確認
+            # 5. レース後：高低差リプレイタブ -> 再生・停止・順位バーチャート確認
             page.click("button[data-tab='replay']")
             page.wait_for_selector("#barchart-container .bar-row", timeout=5000)
             page.click("#btn-replay-toggle")
             page.wait_for_timeout(300)
             page.click("#btn-replay-toggle")
 
-            # 6. 順位＆ラップ表タブ確認
+            # 6. レース後：順位＆ラップ表タブ確認
             page.click("button[data-tab='stats']")
             page.wait_for_selector("#split-table tbody tr", timeout=5000)
 
             # 7. スマホ幅 (375x812) で横はみ出しゼロを確認
-            page.click("button[data-tab='map']")
+            page.click("#phase-btn-pre")
             page.set_viewport_size({"width": 375, "height": 812})
             page.wait_for_timeout(200)
             overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")

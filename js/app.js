@@ -82,10 +82,22 @@
       keyword: ''
     },
     currentEventId: null,
+    activePhase: 'pre',
     activeTab: 'map',
+    lastPostTab: 'replay',
+    sideTab: 'spots',
+    pacerSubTab: 'gates',
     currentTile: 'gsi_pale',
     spotFilter: 'all',
     runners: [],
+    courseSim: {
+      running: false,
+      km: 0,
+      speed: 1.0,
+      rafId: null,
+      lastTs: null,
+      phase: 0
+    },
     replay: {
       playing: false,
       elapsedSec: 0,
@@ -906,6 +918,7 @@
       ? `
         <line id="elev-hover-line" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="4,3" style="display:none;pointer-events:none;"/>
         <circle id="elev-hover-dot" cx="${padL}" cy="${padT + plotH}" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" style="display:none;pointer-events:none;"/>
+        <g id="elev-sim-runner" style="display:none;pointer-events:none;"></g>
         <rect class="elev-hit-area" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent"/>
       `
       : '';
@@ -943,14 +956,18 @@
 
       if (svgEl && hitEl) {
         hitEl.addEventListener('pointermove', (e) => {
+          if (state.courseSim.running) return;
           if (state.courseHover.pinned && e.pointerType !== 'touch') return;
           updateCourseHoverAtKm(clientXToKm(e.clientX), 'elev');
         });
         hitEl.addEventListener('pointerleave', () => {
+          if (state.courseSim.running) return;
           if (!state.courseHover.pinned) clearCourseHover();
         });
         hitEl.addEventListener('click', (e) => {
+          if (state.courseSim.running) pauseCourseSim();
           const km = clientXToKm(e.clientX);
+          state.courseSim.km = km;
           state.courseHover.pinned = true;
           updateCourseHoverAtKm(km, 'elev');
           const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, km);
@@ -966,7 +983,7 @@
   function resetCourseHoverReadout() {
     if (!dom.elevHoverReadout) return;
     dom.elevHoverReadout.innerHTML =
-      '<span class="elev-hover-hint">💡 グラフや地図上のコース・地点にカーソルを合わせる（タップする）と距離・標高・勾配・最寄り地点が連動します</span>';
+      '<span class="elev-hover-hint">💡 「▶ 走る」でコースを事前シミュレーション再生、またはグラフ・地図をなぞると標高・勾配・最寄りエイドが連動します</span>';
   }
 
   function clearCourseHover() {
@@ -974,8 +991,10 @@
     state.courseHover.pinned = false;
     const lineEl = $('elev-hover-line');
     const dotEl = $('elev-hover-dot');
+    const simRunnerEl = $('elev-sim-runner');
     if (lineEl) lineEl.style.display = 'none';
     if (dotEl) dotEl.style.display = 'none';
+    if (simRunnerEl) simRunnerEl.style.display = 'none';
     if (state.maps.course && state.maps.courseHoverMarker) {
       state.maps.course.removeLayer(state.maps.courseHoverMarker);
       state.maps.courseHoverMarker = null;
@@ -991,6 +1010,7 @@
     const totalKm = meta.totalKm || ev.distanceKm || 42.195;
     const km = Math.max(0, Math.min(totalKm, Number(rawKm) || 0));
     state.courseHover.km = km;
+    const isSim = source === 'sim';
 
     const elev = smoothElevationAtKm(ev, km);
     const dPrev = Math.max(0, km - 0.15);
@@ -1001,9 +1021,10 @@
     const sCol = slopeColor(slopePct);
     const slopeLabel = slopePct > 3 ? '激坂' : slopePct > 1.2 ? '登り' : slopePct < -1.2 ? '下り' : '平坦';
 
-    // 1. 高低差SVGクロスヘア更新
+    // 1. 高低差SVGクロスヘア ＆ 走行ランナー更新
     const lineEl = $('elev-hover-line');
     const dotEl = $('elev-hover-dot');
+    const simRunnerEl = $('elev-sim-runner');
     const sx = meta.padL + (km / totalKm) * meta.plotW;
     const sy = meta.padT + meta.plotH - ((elev - meta.minE) / (meta.spanE || 20)) * meta.plotH;
     const clampedSy = Math.max(meta.padT, Math.min(meta.padT + meta.plotH, sy));
@@ -1016,24 +1037,40 @@
       dotEl.setAttribute('cx', sx.toFixed(1));
       dotEl.setAttribute('cy', clampedSy.toFixed(1));
       dotEl.setAttribute('fill', sCol);
-      dotEl.style.display = '';
+      dotEl.style.display = isSim ? 'none' : '';
+    }
+    if (simRunnerEl) {
+      if (isSim && Mascot && typeof Mascot.renderRunnerFigureGroup === 'function') {
+        const km2 = Math.min(totalKm, km + 0.3);
+        const sx2 = meta.padL + (km2 / totalKm) * meta.plotW;
+        const elev2 = smoothElevationAtKm(ev, km2);
+        const sy2 = Math.max(meta.padT, Math.min(meta.padT + meta.plotH, meta.padT + meta.plotH - ((elev2 - meta.minE) / (meta.spanE || 20)) * meta.plotH));
+        const angRad = km2 > km ? Math.max(-0.5, Math.min(0.5, Math.atan2(sy2 - clampedSy, sx2 - sx))) : 0;
+        const pose = km >= totalKm - 0.02 ? 'finish' : (state.courseSim.running ? 'run' : 'stand');
+        simRunnerEl.setAttribute('transform', `translate(${sx.toFixed(1)}, ${clampedSy.toFixed(1)}) rotate(${(angRad * 57.3).toFixed(1)}) scale(0.75)`);
+        simRunnerEl.innerHTML = Mascot.renderRunnerFigureGroup('cap', '#2563eb', state.courseSim.phase, 0.28 + (-angRad) * 0.4, pose);
+        simRunnerEl.style.display = '';
+      } else {
+        simRunnerEl.style.display = 'none';
+      }
     }
 
     // 2. 地図上の連動マーカー更新
     if (state.maps.course && typeof L !== 'undefined') {
       const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, km);
       if (pos) {
+        const badgePrefix = isSim ? '🏃 ' : '';
         const iconHtml = `
           <div class="course-hover-pin">
             <div class="course-hover-dot" style="background:${sCol};"></div>
-            <div class="course-hover-label">${km.toFixed(1)}km · ${elev.toFixed(0)}m</div>
+            <div class="course-hover-label">${badgePrefix}${km.toFixed(1)}km · ${elev.toFixed(0)}m</div>
           </div>
         `;
         const icon = L.divIcon({
           className: 'custom-div-icon',
           html: iconHtml,
-          iconSize: [96, 38],
-          iconAnchor: [48, 8]
+          iconSize: [110, 38],
+          iconAnchor: [55, 8]
         });
         if (!state.maps.courseHoverMarker) {
           state.maps.courseHoverMarker = L.marker(pos, {
@@ -1044,6 +1081,12 @@
         } else {
           state.maps.courseHoverMarker.setLatLng(pos);
           state.maps.courseHoverMarker.setIcon(icon);
+        }
+        if (isSim && state.courseSim.running) {
+          const b = state.maps.course.getBounds();
+          if (b && !b.pad(-0.18).contains(pos)) {
+            state.maps.course.panTo(pos, { animate: false });
+          }
         }
       }
     }
@@ -1068,16 +1111,16 @@
     if (state.pacer.lastPlan && typeof state.pacer.lastPlan.grossTimeAtKm === 'function') {
       const grossSec = Math.round(state.pacer.lastPlan.grossTimeAtKm(km));
       const clockStr = Ouen.formatClockTime(ev.startTime, grossSec).slice(0, 5);
-      pacerText = `<span class="elev-hover-spot">⏱️ ペーサー予想 ${clockStr} (${Ouen.formatSecondsToTime(Math.round(state.pacer.lastPlan.netTimeAtKm(km)))})</span>`;
+      pacerText = `<span class="elev-hover-spot">⏱️ ペース試算 ${clockStr} (${Ouen.formatSecondsToTime(Math.round(state.pacer.lastPlan.netTimeAtKm(km)))})</span>`;
     }
 
-    const pinBtn = state.courseHover.pinned
+    const pinBtn = state.courseHover.pinned && !isSim
       ? '<button type="button" id="btn-unpin-hover" class="elev-hover-unpin">✕ 固定解除</button>'
       : '';
 
     if (dom.elevHoverReadout) {
       dom.elevHoverReadout.innerHTML = `
-        <span class="elev-hover-pill">📍 ${km.toFixed(1)} km</span>
+        <span class="elev-hover-pill">${isSim ? '🏃 走行中' : '📍'} ${km.toFixed(1)} km</span>
         <span class="elev-hover-pill">⛰️ ${elev.toFixed(1)} m</span>
         <span class="elev-hover-grade" style="background:${sCol};">${slopeLabel} ${slopePct >= 0 ? '+' : ''}${slopePct.toFixed(1)}%</span>
         ${spotText}
@@ -1088,6 +1131,93 @@
       if (unpinEl) {
         unpinEl.addEventListener('click', () => clearCourseHover());
       }
+    }
+  }
+
+  // ========================================================
+  // レース前：高低差プロファイル 走行シミュレーション再生
+  // ========================================================
+  function updateCourseSimBtnLabel(stateLabel) {
+    if (!dom.btnCourseSimToggle) return;
+    dom.btnCourseSimToggle.classList.toggle('is-running', state.courseSim.running);
+    dom.btnCourseSimToggle.textContent = stateLabel;
+  }
+
+  function startCourseSim(resetIfFinished = true) {
+    const ev = getCurrentEvent();
+    if (!ev) return;
+    const totalKm = ev.distanceKm || 42.195;
+    if (resetIfFinished && state.courseSim.km >= totalKm - 0.05) {
+      state.courseSim.km = 0;
+    }
+    state.courseHover.pinned = false;
+    state.courseSim.running = true;
+    state.courseSim.lastTs = performance.now();
+    updateCourseSimBtnLabel('⏸️ 一時停止');
+
+    const posStart = Geo.interpolateLatLngAtKm(state.courseHover.routePts, state.courseSim.km);
+    if (posStart && state.maps.course) {
+      state.maps.course.setView(posStart, Math.max(state.maps.course.getZoom(), 13), { animate: true });
+    }
+
+    const step = (ts) => {
+      if (!state.courseSim.running) return;
+      const dtSec = Math.min(0.12, (ts - state.courseSim.lastTs) / 1000);
+      state.courseSim.lastTs = ts;
+      state.courseSim.phase += dtSec * 11 * Math.max(0.7, state.courseSim.speed);
+
+      const kmCur = state.courseSim.km;
+      const dNext = Math.min(totalKm, kmCur + 0.15);
+      const slopePct = dNext > kmCur
+        ? ((smoothElevationAtKm(ev, dNext) - smoothElevationAtKm(ev, kmCur)) / ((dNext - kmCur) * 1000)) * 100
+        : 0;
+      let slopeFactor = 1.0;
+      if (slopePct > 2.5) slopeFactor = 0.68;
+      else if (slopePct > 1.0) slopeFactor = 0.85;
+      else if (slopePct < -1.5) slopeFactor = 1.22;
+
+      state.courseSim.km += dtSec * 0.85 * state.courseSim.speed * slopeFactor;
+      if (state.courseSim.km >= totalKm) {
+        state.courseSim.km = totalKm;
+        updateCourseHoverAtKm(totalKm, 'sim');
+        stopCourseSim(true);
+        return;
+      }
+      updateCourseHoverAtKm(state.courseSim.km, 'sim');
+      state.courseSim.rafId = requestAnimationFrame(step);
+    };
+
+    if (state.courseSim.rafId) cancelAnimationFrame(state.courseSim.rafId);
+    state.courseSim.rafId = requestAnimationFrame(step);
+  }
+
+  function pauseCourseSim() {
+    state.courseSim.running = false;
+    if (state.courseSim.rafId) {
+      cancelAnimationFrame(state.courseSim.rafId);
+      state.courseSim.rafId = null;
+    }
+    updateCourseSimBtnLabel('▶ 再開');
+    if (state.courseSim.km > 0) {
+      updateCourseHoverAtKm(state.courseSim.km, 'sim');
+    }
+  }
+
+  function stopCourseSim(isFinished = false) {
+    state.courseSim.running = false;
+    if (state.courseSim.rafId) {
+      cancelAnimationFrame(state.courseSim.rafId);
+      state.courseSim.rafId = null;
+    }
+    updateCourseSimBtnLabel(isFinished ? '🎉 もう一度走る' : '▶ 走る');
+  }
+
+  function resetCourseSim() {
+    stopCourseSim(false);
+    state.courseSim.km = 0;
+    clearCourseHover();
+    if (state.maps.course) {
+      fitMapToRoute(state.maps.course);
     }
   }
 
@@ -1678,6 +1808,8 @@
   async function selectEvent(eventId) {
     if (!eventId) return;
     stopReplay();
+    stopCourseSim(false);
+    state.courseSim.km = 0;
     if (state.maps.replayRunnersLayer) {
       state.maps.replayRunnersLayer.clearLayers();
     }
@@ -1854,13 +1986,13 @@
     }
 
     if (dom.pacerAvgPaceBadge) {
-      dom.pacerAvgPaceBadge.textContent = `平均 ${Ouen.formatPace(plan.avgPaceSecPerKm)} / ${PACER_STRATEGY_LABELS[plan.strategy] || plan.strategy}`;
+      dom.pacerAvgPaceBadge.textContent = Ouen.formatPace(plan.avgPaceSecPerKm);
     }
 
     if (dom.pacerGateBadge) {
       dom.pacerGateBadge.textContent = evalRes.totalCount > 0
-        ? `${evalRes.passedCount}/${evalRes.totalCount} 関門クリア`
-        : '関門データなし';
+        ? `${evalRes.passedCount}/${evalRes.totalCount}`
+        : '-';
     }
 
     // サマリーバナー
@@ -1919,20 +2051,21 @@
 
         dom.pacerGateTable.querySelectorAll('.pacer-gate-row').forEach((row) => {
           row.addEventListener('click', () => {
+            if (state.courseSim.running) pauseCourseSim();
             const gateUid = `gate_${row.dataset.gateNo}`;
             const gateKm = Number(row.dataset.gateKm);
-            switchTab('map');
-            setTimeout(() => {
-              const marker = state.maps.courseMarkerById[gateUid];
-              if (marker && state.maps.course) {
-                state.maps.course.setView(marker.getLatLng(), Math.max(state.maps.course.getZoom(), 14), { animate: true });
-                marker.openPopup();
-              }
-              if (!Number.isNaN(gateKm)) {
-                state.courseHover.pinned = true;
-                updateCourseHoverAtKm(gateKm, 'pacer');
-              }
-            }, 120);
+            const marker = state.maps.courseMarkerById[gateUid];
+            if (marker && state.maps.course) {
+              state.maps.course.setView(marker.getLatLng(), Math.max(state.maps.course.getZoom(), 14), { animate: true });
+              marker.openPopup();
+            } else if (!Number.isNaN(gateKm) && state.maps.course) {
+              const pos = Geo.interpolateLatLngAtKm(state.courseHover.routePts, gateKm);
+              if (pos) state.maps.course.setView(pos, Math.max(state.maps.course.getZoom(), 14), { animate: true });
+            }
+            if (!Number.isNaN(gateKm)) {
+              state.courseHover.pinned = true;
+              updateCourseHoverAtKm(gateKm, 'pacer');
+            }
           });
         });
       }
@@ -2042,9 +2175,71 @@
     }
   }
 
+  function switchSideTab(sideTab) {
+    state.sideTab = sideTab === 'pacer' ? 'pacer' : 'spots';
+    document.querySelectorAll('.side-tab-btn').forEach((btn) => {
+      const isActive = btn.dataset.sideTab === state.sideTab;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    document.querySelectorAll('.side-pane').forEach((pane) => {
+      pane.classList.toggle('active', pane.id === `side-pane-${state.sideTab}`);
+    });
+    if (state.sideTab === 'pacer') {
+      renderPacerTab();
+    }
+  }
+
+  function switchPacerSubTab(subTab) {
+    state.pacerSubTab = subTab === 'splits' ? 'splits' : 'gates';
+    document.querySelectorAll('.pacer-subtab-btn').forEach((btn) => {
+      const isActive = btn.dataset.pacerSubtab === state.pacerSubTab;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    document.querySelectorAll('.pacer-subpane').forEach((pane) => {
+      pane.classList.toggle('active', pane.id === `pacer-subpane-${state.pacerSubTab}`);
+    });
+  }
+
   function switchTab(tabName) {
+    const isPre = tabName === 'map' || tabName === 'pacer';
+    state.activePhase = isPre ? 'pre' : 'post';
+
+    if (dom.phaseBtnPre) {
+      dom.phaseBtnPre.classList.toggle('active', isPre);
+      dom.phaseBtnPre.setAttribute('aria-selected', isPre ? 'true' : 'false');
+    }
+    if (dom.phaseBtnPost) {
+      dom.phaseBtnPost.classList.toggle('active', !isPre);
+      dom.phaseBtnPost.setAttribute('aria-selected', !isPre ? 'true' : 'false');
+    }
+    if (dom.postSubtabs) {
+      dom.postSubtabs.style.display = isPre ? 'none' : 'flex';
+    }
+
+    if (isPre) {
+      stopReplay();
+      state.activeTab = 'map';
+      document.querySelectorAll('.tab-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === 'tab-map');
+      });
+      if (tabName === 'pacer') {
+        switchSideTab('pacer');
+      }
+      if (state.maps.course) {
+        setTimeout(() => {
+          state.maps.course.invalidateSize(true);
+          if (!state.courseSim.running) fitMapToRoute(state.maps.course);
+        }, 80);
+      }
+      return;
+    }
+
+    stopCourseSim(false);
     state.activeTab = tabName;
-    document.querySelectorAll('.tab-btn').forEach((b) => {
+    state.lastPostTab = tabName;
+    document.querySelectorAll('#post-subtabs .tab-btn').forEach((b) => {
       const isActive = b.dataset.tab === tabName;
       b.classList.toggle('active', isActive);
       b.setAttribute('aria-selected', isActive ? 'true' : 'false');
@@ -2053,12 +2248,6 @@
       p.classList.toggle('active', p.id === `tab-${tabName}`);
     });
 
-    if (tabName === 'map' && state.maps.course) {
-      setTimeout(() => {
-        state.maps.course.invalidateSize(true);
-        fitMapToRoute(state.maps.course);
-      }, 80);
-    }
     if (tabName === 'replay' && state.maps.replay) {
       setTimeout(() => {
         state.maps.replay.invalidateSize(true);
@@ -2086,9 +2275,61 @@
   // イベントバインド & 起動
   // ========================================================
   function bindEvents() {
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    if (dom.phaseBtnPre) {
+      dom.phaseBtnPre.addEventListener('click', () => switchTab('map'));
+    }
+    if (dom.phaseBtnPost) {
+      dom.phaseBtnPost.addEventListener('click', () => switchTab(state.lastPostTab || 'replay'));
+    }
+
+    document.querySelectorAll('#post-subtabs .tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+
+    document.querySelectorAll('.side-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchSideTab(btn.dataset.sideTab));
+    });
+
+    const btnQuickPacer = $('btn-quick-open-pacer');
+    if (btnQuickPacer) {
+      btnQuickPacer.addEventListener('click', () => switchSideTab('pacer'));
+    }
+
+    document.querySelectorAll('.pacer-subtab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchPacerSubTab(btn.dataset.pacerSubtab));
+    });
+
+    // レース前：高低差シミュレーション再生操作
+    if (dom.btnCourseSimToggle) {
+      dom.btnCourseSimToggle.addEventListener('click', () => {
+        if (state.courseSim.running) pauseCourseSim();
+        else startCourseSim(true);
+      });
+    }
+    if (dom.btnCourseSimReset) {
+      dom.btnCourseSimReset.addEventListener('click', () => resetCourseSim());
+    }
+    document.querySelectorAll('#course-sim-speed-group [data-sim-speed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.courseSim.speed = parseFloat(btn.dataset.simSpeed) || 1.0;
+        document.querySelectorAll('#course-sim-speed-group [data-sim-speed]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+      });
+    });
+
+    const btnPacerSimCourse = $('btn-pacer-sim-course');
+    if (btnPacerSimCourse) {
+      btnPacerSimCourse.addEventListener('click', () => {
+        readPacerStateFromInputs();
+        renderPacerTab();
+        state.courseSim.km = 0;
+        startCourseSim(true);
+        if (dom.courseElevSvg) {
+          dom.courseElevSvg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
 
     dom.eventSelector.addEventListener('change', (e) => selectEvent(e.target.value));
 
@@ -2372,9 +2613,94 @@
     if (dom.btnPacerAdd) {
       dom.btnPacerAdd.addEventListener('click', () => addVirtualPacerToRunners(false));
     }
+
+    // 初回ガイド・アプリ紹介の表示切替＆クイック導線
+    const WELCOME_STORAGE_KEY = 'marathonViewerOSS_welcomeDismissed_v1';
+    const setWelcomeVisible = (visible, persistDismiss = false) => {
+      if (!dom.welcomeGuide) return;
+      dom.welcomeGuide.classList.toggle('is-collapsed', !visible);
+      if (dom.btnToggleWelcome) {
+        dom.btnToggleWelcome.classList.toggle('btn-primary', visible);
+      }
+      if (persistDismiss) {
+        try {
+          if (visible) localStorage.removeItem(WELCOME_STORAGE_KEY);
+          else localStorage.setItem(WELCOME_STORAGE_KEY, '1');
+        } catch (e) {}
+      }
+    };
+
+    if (dom.welcomeEventCount && state.eventIndex.length > 0) {
+      dom.welcomeEventCount.textContent = String(state.eventIndex.length);
+    }
+
+    let welcomeDismissed = false;
+    try {
+      welcomeDismissed = localStorage.getItem(WELCOME_STORAGE_KEY) === '1';
+    } catch (e) {}
+    setWelcomeVisible(!welcomeDismissed, false);
+
+    if (dom.btnCloseWelcome) {
+      dom.btnCloseWelcome.addEventListener('click', () => setWelcomeVisible(false, true));
+    }
+    if (dom.btnToggleWelcome) {
+      dom.btnToggleWelcome.addEventListener('click', () => {
+        const isHidden = dom.welcomeGuide && dom.welcomeGuide.classList.contains('is-collapsed');
+        setWelcomeVisible(isHidden, true);
+        if (isHidden && dom.welcomeGuide) {
+          dom.welcomeGuide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-welcome-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.welcomeAction;
+        setWelcomeVisible(false, true);
+        if (action === 'replay') {
+          switchTab('replay');
+          resetReplay();
+          startReplay();
+        } else if (action === 'pacer') {
+          switchTab('pacer');
+        } else {
+          switchTab('map');
+          switchSideTab('spots');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const modal = $('modal-guide-image');
+        const img = $('guide-lightbox-img');
+        const cap = $('modal-guide-caption');
+        if (!modal || !img) return;
+        img.src = btn.dataset.lightboxSrc;
+        if (cap) cap.textContent = btn.dataset.lightboxCaption || '画面プレビュー';
+        modal.classList.add('open');
+      });
+    });
+
+    const guideModal = $('modal-guide-image');
+    if (guideModal) {
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) guideModal.classList.remove('open');
+      });
+    }
   }
 
   function init() {
+    dom.welcomeGuide = $('welcome-guide');
+    dom.welcomeEventCount = $('welcome-event-count');
+    dom.btnCloseWelcome = $('btn-close-welcome');
+    dom.btnToggleWelcome = $('btn-toggle-welcome');
+    dom.phaseBtnPre = $('phase-btn-pre');
+    dom.phaseBtnPost = $('phase-btn-post');
+    dom.postSubtabs = $('post-subtabs');
+    dom.btnCourseSimToggle = $('btn-course-sim-toggle');
+    dom.btnCourseSimReset = $('btn-course-sim-reset');
     dom.filterPrefecture = $('filter-prefecture');
     dom.filterKeyword = $('filter-keyword');
     dom.eventSelector = $('event-selector');
